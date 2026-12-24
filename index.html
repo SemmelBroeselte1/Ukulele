@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v3 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v4 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -80,7 +80,7 @@
     background:var(--ink); box-shadow:0 2px 6px rgba(0,0,0,.4); transition:transform .2s}
   .switch input:checked + .track{background:var(--green)}
   .switch input:checked + .track::after{transform:translateX(22px)}
-  .tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:8px;
+  .tabs{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:8px;
     background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:4px}
   .tab{
     min-height:46px; border:none; border-radius:10px; background:transparent; color:var(--muted);
@@ -89,7 +89,7 @@
   }
   .tab[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
   .tab{white-space:nowrap; flex-wrap:nowrap}
-  @media (max-width:520px){ .tab{font-size:.82rem; gap:3px; padding:8px 2px} .brand .tuning{display:none} }
+  @media (max-width:520px){ .tab{font-size:.74rem; gap:2px; padding:8px 1px} .brand .tuning{display:none} }
 
   main{max-width:1080px; margin:0 auto; padding:18px 16px 44px}
   .panel{display:none}
@@ -228,6 +228,7 @@
     background:var(--card); color:var(--ink); font-size:1.35rem; font-weight:800}
   .stepper .stepper-val{min-width:3.4em; text-align:center; font-weight:800}
   .song-box{
+    position:relative;   /* damit offsetTop der Akkorde relativ zum Fenster ist */
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
     padding:22px clamp(16px,4vw,36px) 30px; max-height:68vh; overflow-y:auto; overscroll-behavior:contain;
   }
@@ -249,6 +250,29 @@
   .control-group select{min-height:48px; border-radius:12px; border:1px solid var(--line);
     background:var(--card); color:var(--ink); font-weight:700; padding:8px 10px}
   .song-play-status{font-weight:750; color:var(--wood-dark); min-height:1.5em; margin:2px 0 10px}
+
+  /* ---------- Archiv: eigene Lieder / MIDI-Import ---------- */
+  .dropzone{border:2px dashed var(--line); border-radius:var(--radius); padding:18px;
+    text-align:center; background:var(--card)}
+  .dropzone.drag{border-color:var(--accent); background:var(--accent-soft)}
+  .archive-list{display:grid; gap:10px; margin-top:12px}
+  .archive-item{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+  .archive-item.selected{border-color:var(--accent)}
+  .archive-item .a-title{font-weight:800; font-size:1.05rem}
+  .archive-item .a-meta{color:var(--muted); font-size:.9rem}
+  .archive-item .a-main{flex:1; min-width:160px}
+  .archive-status{font-weight:700; color:var(--wood-dark); min-height:1.5em; margin-top:10px; line-height:1.5}
+  .chord-chips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0}
+  .chord-chip{min-height:40px; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card2); color:var(--chord); font-weight:800}
+  .melody-box{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; max-height:34vh; overflow-y:auto; line-height:1.7; font-size:.98rem}
+  .melody-box .m-bar{color:var(--muted); font-weight:700}
+  .title-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  .title-row input{flex:1; min-width:180px; min-height:48px; border-radius:12px;
+    border:1px solid var(--line); background:var(--card2); color:var(--ink);
+    font:inherit; font-weight:700; padding:8px 12px}
 
   /* ---------- Pop-up & ⋮-Menü ---------- */
   .overlay{position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.6);
@@ -275,7 +299,77 @@
   .vol-row{display:flex; align-items:center; gap:12px; flex:1}
   .vol-row label{font-weight:700; white-space:nowrap}
 
+  /* ---------- Pro-Leiste: HQ/Lautstärke/Wach direkt sichtbar ---------- */
+  .pro-bar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:8px;
+    background:var(--accent-soft); border:1px solid var(--accent); border-radius:14px; padding:4px 14px}
+  .pro-bar .wake{min-height:38px; font-weight:750; font-size:.95rem; gap:7px}
+  .pro-bar .vol-row{order:3; flex-basis:100%}
+  .hq-status{font-weight:800; color:var(--wood-dark); min-width:2.6em}
+  .pro-vol{flex:1; min-width:150px}
+  .pro-vol input{min-height:40px}
+  body[data-mode="simple"] .pro-bar{display:none !important}
+
   footer{max-width:1080px; margin:0 auto; padding:0 16px 34px; color:var(--muted); line-height:1.6; font-size:.95rem}
+
+  /* ---------- Handy kompakt: Hauptansicht ohne Scrollen ----------
+     Simple zeigt nur das Wesentliche und passt auf einen Bildschirm;
+     der Liedtext scrollt im eigenen Fenster, nicht die ganze Seite. */
+  @media (max-width:640px){
+    .topbar-inner{padding:6px 10px 8px}
+    .meta-row{min-height:38px}
+    .icon-btn{width:38px; height:38px}
+    .segmented button{padding:5px 12px; min-height:32px}
+    .tabs{margin-top:6px; padding:3px}
+    .tab{min-height:42px}
+    main{padding:10px 10px 18px}
+    .card{padding:14px}
+    .lead{font-size:.95rem; margin-bottom:10px}
+    body[data-mode="simple"] .lead{display:none}
+    body[data-mode="simple"] footer{display:none}
+    .section-title{font-size:1.15rem; margin:14px 0 4px}
+    .section-sub{margin-bottom:10px}
+    /* Stimmen */
+    .note-name{font-size:3.4rem}
+    .gauge{height:60px; margin-top:8px}
+    .gauge-track{top:26px} .gauge-center{top:15px; height:30px}
+    .needle{top:2px; height:44px}
+    .status{min-height:42px; padding:7px 16px; font-size:1rem}
+    .tuner-actions{margin-top:10px; gap:8px}
+    .strings{gap:8px; margin-top:10px}
+    .string-btn{min-height:74px; padding:6px 2px}
+    .string-btn .s-note{font-size:1.6rem}
+    /* Akkorde: Big 4 als 2x2, passt ohne Scrollen */
+    .chord-grid{gap:10px}
+    .chord-card{padding:10px 6px 8px}
+    .chord-card .chord-name{font-size:1.4rem}
+    .chord-card .diagram{width:92px; height:auto}
+    .chord-actions{margin-top:2px}
+    .mini-btn{min-height:40px; padding:6px 13px}
+    /* Trainer */
+    .trainer-controls{gap:10px; grid-template-columns:1fr 1fr}
+    .trainer-controls .field:last-child{grid-column:1 / -1}
+    .field select{min-height:46px}
+    .countin{font-size:2.2rem; min-height:0}
+    .stage{gap:8px; margin-top:8px}
+    .stage .now,.stage .next{padding:10px 4px 6px}
+    .stage .diagram{width:84px; height:auto}
+    .stage .next .diagram{width:64px}
+    .strum-strip{margin-top:8px; gap:5px}
+    .strum-step{min-width:44px; min-height:56px}
+    .strum-step .arrow-sym{font-size:1.5rem}
+    .trainer-actions{margin-top:12px}
+    .start-btn{min-height:54px}
+    /* Lieder: Bedienelemente kompakt, Textfenster fuellt den Rest */
+    .song-list{margin-bottom:10px; gap:7px}
+    .chip{min-height:42px; padding:7px 13px}
+    .song-controls{gap:8px 14px; margin-bottom:8px}
+    .song-play-status{margin:0 0 6px}
+    .song-box{max-height:calc(100dvh - 330px); min-height:200px; padding:14px 14px 20px}
+    body[data-mode="simple"] .song-box{max-height:calc(100dvh - 252px)}
+    .song-box h2{font-size:1.4rem}
+    .song-meta{margin-bottom:12px}
+    .seg .seg-text{font-size:1.12rem}
+  }
 </style>
 </head>
 <body data-mode="simple">
@@ -284,14 +378,14 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v3">v3</span></div>
+        <span class="version-pill" data-version title="Version v4">v4</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
           <button type="button" data-mode-btn="pro" aria-pressed="false">Pro</button>
         </div>
         <button class="icon-btn" id="reloadBtn" aria-label="Neu laden und neue Version holen" title="Neu laden (neue Version holen)">🔄</button>
-        <button class="icon-btn" id="installBtn" hidden aria-label="App installieren" title="App installieren">📲</button>
+        <button class="icon-btn" id="installBtn" aria-label="App installieren" title="App installieren">📲</button>
         <button class="icon-btn" id="menuBtn" aria-label="Menü: Installieren, Einstellungen, Hilfe" title="Menü">⋮</button>
       </div>
     </div>
@@ -300,7 +394,21 @@
       <button class="tab" role="tab" data-tab="akkorde" aria-selected="false">🎸 Akkorde</button>
       <button class="tab" role="tab" data-tab="trainer" aria-selected="false">🎯 Trainer</button>
       <button class="tab" role="tab" data-tab="lieder" aria-selected="false">🎵 Lieder</button>
+      <button class="tab" role="tab" data-tab="archiv" aria-selected="false">📂 Archiv</button>
     </nav>
+    <div class="pro-bar pro-only" aria-label="Pro-Optionen">
+      <label class="wake"><span>✨ HQ-Klang</span>
+        <span class="switch"><input type="checkbox" id="hqTogglePro" aria-label="HQ-Klang einschalten"><span class="track"></span></span>
+      </label>
+      <span class="hq-status" id="hqStatus">aus</span>
+      <div class="vol-row pro-vol">
+        <label for="volumePro">Lautstärke</label>
+        <input type="range" id="volumePro" min="0" max="100" step="1" value="80">
+      </div>
+      <label class="wake"><span>Bildschirm wach</span>
+        <span class="switch"><input type="checkbox" id="wakeTogglePro" aria-label="Bildschirm wach halten"><span class="track"></span></span>
+      </label>
+    </div>
   </div>
 </header>
 
@@ -333,7 +441,7 @@
         <p class="hint" style="margin-top:12px">Antippen spielt den Referenzton und wählt die Saite als Ziel. Reihenfolge beim Stimmen: <strong>G → C → E → A</strong> (von der Saite, die dir am nächsten ist, nach unten).</p>
       </div>
 
-      <div class="card">
+      <div class="card pro-only">
         <h2 style="font-size:1.4rem; margin-bottom:14px">Stimm-Hilfe Schritt für Schritt</h2>
         <ol class="steps">
           <li><span><strong>Ruhiger Raum, Handy nah dran:</strong> Lege das Handy 15–30&nbsp;cm neben die Ukulele, Mikrofon zur Ukulele gerichtet. Fernseher und Gespräche machen die Erkennung unsicher.</span></li>
@@ -364,9 +472,9 @@
     <h2 class="section-title" style="margin-top:6px">Die „Big 4“</h2>
     <p class="section-sub">Mit C, G, Am und F kannst du schon sehr viele Lieder begleiten.</p>
     <div class="chord-grid" id="big4Grid"></div>
-    <h2 class="section-title">Weitere Anfänger-Akkorde</h2>
-    <p class="section-sub">G7, Dm, Em, A und D kommen in den Liedern hier und in vielen anderen Stücken vor.</p>
-    <div class="chord-grid" id="moreGrid"></div>
+    <h2 class="section-title pro-only">Weitere Anfänger-Akkorde</h2>
+    <p class="section-sub pro-only">G7, Dm, Em, A und D kommen in den Liedern hier und in vielen anderen Stücken vor.</p>
+    <div class="chord-grid pro-only" id="moreGrid"></div>
     <div class="tip-grid pro-only">
       <div class="tip"><h3>Finger richtig setzen</h3><p>Mit der Fingerspitze kurz hinter dem Bundstäbchen greifen (Richtung Schallloch), nicht mitten im Bund. So klingt es sauber, ohne fest zu pressen.</p></div>
       <div class="tip"><h3>Schnarrt eine Saite?</h3><p>Meist berührt ein Nachbarfinger die Saite oder der Druck reicht nicht. Akkord mit „Einzeln“ prüfen und Finger steiler aufstellen.</p></div>
@@ -389,7 +497,7 @@
           </div>
         </div>
       </div>
-      <div class="field" style="margin-top:16px">
+      <div class="field pro-only" style="margin-top:16px">
         <label>Strumming-Muster</label>
         <div class="pattern-chips" id="patternChips"></div>
       </div>
@@ -414,7 +522,7 @@
       <p class="hint" style="text-align:center; margin-top:10px">↓ Abschlag (vom Kinn weg über die Saiten) · ↑ Aufschlag · – Pause, Hand schwingt weiter</p>
       <div class="trainer-actions">
         <button class="btn start-btn" id="trainerBtn">▶ Start</button>
-        <label class="wake"><span>Akkord mitspielen</span>
+        <label class="wake pro-only"><span>Akkord mitspielen</span>
           <span class="switch"><input type="checkbox" id="playAlong"><span class="track"></span></span>
         </label>
       </div>
@@ -423,27 +531,32 @@
 
   <!-- ================= LIEDER ================= -->
   <section class="panel" id="panel-lieder" role="tabpanel">
-    <p class="lead"><strong>Vier Weihnachtslieder in C-Dur</strong> – nur mit den Akkorden von hier. Akkord über dem Text antippen zeigt das Griffbild. Mit Transponieren passt du die Tonart an deine Stimme an.</p>
+    <p class="lead"><strong>Vier Weihnachtslieder in C-Dur</strong> – jedes mit eigener Melodie, Akkordfolge, Taktart und eigenem Tempo. „Lied vorspielen“ spielt die Melodie über der Begleitung. Akkord über dem Text antippen zeigt das Griffbild.</p>
     <div class="song-list" id="songList"></div>
     <div class="song-controls">
       <div class="control-group">
         <button class="btn" id="songPlayBtn">▶ Lied vorspielen</button>
       </div>
       <div class="control-group">
+        <label class="wake"><span>🎵 Melodie</span>
+          <span class="switch"><input type="checkbox" id="melodyToggle" checked aria-label="Melodie mitspielen"><span class="track"></span></span>
+        </label>
+      </div>
+      <div class="control-group pro-only">
         <span class="cg-label">Tempo</span>
         <input type="range" id="songBpm" min="50" max="140" step="1" value="90" aria-label="Tempo in BPM" style="width:130px">
         <span class="stepper-val" id="songBpmVal" style="font-weight:800; min-width:4.2em">90 BPM</span>
       </div>
-      <div class="control-group">
+      <div class="control-group pro-only">
         <label class="cg-label" for="songPattern">Strumming</label>
         <select id="songPattern">
           <option value="abschlag">Nur Abschläge ↓ ↓ ↓ ↓</option>
-          <option value="lagerfeuer" selected>Lagerfeuer ↓ – ↓ ↑ – ↑ ↓ ↑</option>
+          <option value="lagerfeuer" selected>Lagerfeuer / Walzer (passt sich dem Takt an)</option>
           <option value="abauf">Ab und auf ↓ ↑ ↓ ↑</option>
           <option value="halbe">Ruhig ↓ – ↓ –</option>
         </select>
       </div>
-      <div class="control-group">
+      <div class="control-group pro-only">
         <span class="cg-label">Transponieren</span>
         <div class="stepper">
           <button id="transposeDown" aria-label="Einen Halbton tiefer">−</button>
@@ -451,35 +564,82 @@
           <button id="transposeUp" aria-label="Einen Halbton höher">+</button>
         </div>
       </div>
-      <div class="control-group">
+      <div class="control-group pro-only">
         <button class="btn secondary" id="scrollBtn">▶ Auto-Scroll</button>
       </div>
-      <div class="control-group" style="flex:1; min-width:220px">
+      <div class="control-group pro-only" style="flex:1; min-width:220px">
         <span class="cg-label">Scroll-Tempo</span>
         <input type="range" id="scrollSpeed" min="1" max="10" step="1" value="3" aria-label="Scroll-Geschwindigkeit">
       </div>
     </div>
     <div class="song-play-status" id="songPlayStatus" aria-live="polite"></div>
     <div class="song-box" id="songBox"></div>
-    <h3 style="margin-top:20px; font-size:1.2rem">Akkorde in diesem Lied</h3>
-    <div class="used-chords" id="usedChords"></div>
+    <h3 class="pro-only" style="margin-top:20px; font-size:1.2rem">Akkorde in diesem Lied</h3>
+    <div class="used-chords pro-only" id="usedChords"></div>
+  </section>
+  <!-- ================= ARCHIV ================= -->
+  <section class="panel" id="panel-archiv" role="tabpanel">
+    <p class="lead"><strong>Eigene Lieder im Archiv</strong> – wie in der Klavier-App.
+      MIDI-Datei importieren: Melodie und Akkorde werden erkannt, angezeigt und vorgespielt.
+      Gespeichert wird auf diesem Gerät.</p>
+    <div class="dropzone" id="dropZone">
+      <button class="btn" id="midiBtn">📥 MIDI-Datei importieren</button>
+      <input type="file" id="midiFile" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden>
+      <p class="hint" style="margin:10px 0 0">.mid / .midi wählen oder hierher ziehen.
+        Aus der Datei werden Melodie, Akkordfolge, Taktart und Tempo erkannt.</p>
+      <div class="archive-status" id="archiveStatus" aria-live="polite"></div>
+    </div>
+
+    <div class="card" id="archiveDetail" style="margin-top:16px" hidden>
+      <div class="title-row">
+        <input type="text" id="archiveTitle" aria-label="Titel des Lieds" maxlength="80">
+        <button class="btn secondary" id="archiveRename">Titel speichern</button>
+      </div>
+      <p class="song-meta" id="archiveMeta" style="margin:10px 0 0"></p>
+      <h3 style="margin-top:14px; font-size:1.1rem">Akkordfolge</h3>
+      <div class="chord-chips" id="archiveChords"></div>
+      <h3 style="margin-top:6px; font-size:1.1rem">Melodie</h3>
+      <div class="melody-box" id="archiveMelody"></div>
+      <div class="trainer-actions" style="justify-content:flex-start">
+        <button class="btn" id="archivePlay">▶ Vorspielen</button>
+        <button class="btn secondary" id="archiveLoad">In Lieder laden</button>
+        <button class="btn secondary" id="archiveDelete">🗑 Löschen</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Gespeicherte Lieder</h2>
+    <div class="archive-list" id="archiveList"></div>
+    <p class="hint" id="archiveEmpty">Noch keine eigenen Lieder. Importiere oben eine MIDI-Datei,
+      sie wird gleich hier im Archiv gespeichert.</p>
+
+    <div class="pro-only" style="margin-top:22px">
+      <h3 style="font-size:1.1rem; margin-bottom:8px">Archiv sichern (Pro)</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:10px">
+        <button class="btn secondary" id="archiveExport">⬇ Archiv als Datei sichern</button>
+        <button class="btn secondary" id="archiveImportBtn">⬆ Archiv-Datei laden</button>
+        <input type="file" id="archiveImportFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint">Die Sicherungsdatei enthält alle Archiv-Lieder (Melodie + Akkorde)
+        und kann auf einem anderen Gerät wieder geladen werden.</p>
+    </div>
   </section>
 </main>
 
 <footer>
-  Ukulele <strong data-version>v3</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v4</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Alle Lieder sind gemeinfreie Traditionals. Einstellungen bleiben auf diesem Gerät gespeichert.
 </footer>
 
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v3</span></h3>
+    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v4</span></h3>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
+      Tippe auf „App installieren“. Falls der Browser keinen Installationsdialog anbietet:
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
       iPhone/iPad (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
-      Danach startet die Ukulele-App wie eine echte App im Vollbild.</p>
-    <button class="btn" id="menuInstallBtn" hidden>📲 Jetzt installieren</button>
+      Danach startet die Ukulele-App wie eine echte App im Vollbild und geht auch offline.</p>
+    <button class="btn" id="menuInstallBtn">📲 App installieren</button>
     <button class="btn secondary" id="menuReloadBtn">🔄 Neu laden – neue Version holen</button>
     <p class="sheet-sub">Lädt die App frisch vom Server und umgeht dabei den Zwischenspeicher (Cache). Hilft, wenn eine neue Version noch nicht ankommt. Deine Einstellungen bleiben erhalten.</p>
     <div class="sheet-row">
@@ -495,15 +655,18 @@
       </label>
     </div>
     <p class="sheet-sub">HQ = verbesserte Zupf-Synthese mit längerem Ausklingen und Hall.
-      Ehrlich gesagt: keine aufgenommenen Samples, dafür lädt nichts nach und es geht auch offline.</p>
+      In der Pro-Ansicht steht der Schalter direkt oben. Ehrlich gesagt: keine aufgenommenen
+      Samples, dafür lädt nichts nach und es geht auch offline.</p>
     <div class="sheet-row">
       <div class="vol-row">
         <label for="volume">Lautstärke</label>
         <input type="range" id="volume" min="0" max="100" step="1" value="80">
       </div>
     </div>
-    <p class="sheet-sub"><strong>Simple | Pro:</strong> Simple zeigt nur das Nötigste.
-      Pro blendet zusätzlich Tipps und die Griffbild-Legende ein. Alle Funktionen sind in beiden Ansichten da.</p>
+    <p class="sheet-sub"><strong>Simple | Pro:</strong> Simple zeigt nur das Wesentliche –
+      Stimmen, die „Big 4“, Trainer und Lieder mit Melodie, alles ohne Scrollen.
+      Pro zeigt alle Optionen: ✨ HQ-Klang, Lautstärke und Bildschirm-wach direkt oben,
+      dazu alle Akkorde, Strumming-Muster, Tempo, Transponieren, Auto-Scroll und Tipps.</p>
     <button class="btn secondary" id="menuClose">Schließen</button>
   </div>
 </div>
@@ -523,7 +686,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v3";
+const APP_VERSION = "v4";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -680,18 +843,37 @@ function pluck(freq, when, velocity){
 function stringFreq(stringIdx, fret){
   return STRINGS[stringIdx].freq * Math.pow(2, fret / 12);
 }
-/* Akkord als Strum (leicht versetzt) oder einzeln gezupft */
-function playChord(name, mode){
+/* Akkord als Strum (leicht versetzt) oder einzeln gezupft.
+   when/vol nur fürs Lied-Vorspielen: Begleitung leiser und exakt im Takt,
+   damit die Melodie darüber gut zu hören ist. */
+function playChord(name, mode, when, vol){
   if (!ensureAudio()) return;
   const frets = chordFrets(name); if (!frets) return;
-  const now = audioCtx.currentTime + 0.02;
+  const now = when || audioCtx.currentTime + 0.02;
+  const v = vol || 1;
   if (mode === "einzeln"){
-    frets.forEach((f, i) => pluck(stringFreq(i, f), now + i * 0.34, 0.9));
+    frets.forEach((f, i) => pluck(stringFreq(i, f), now + i * 0.34, 0.9 * v));
   } else if (mode === "aufschlag"){
-    [3,2,1,0].forEach((i, k) => pluck(stringFreq(i, frets[i]), now + k * 0.035, 0.55));
+    [3,2,1,0].forEach((i, k) => pluck(stringFreq(i, frets[i]), now + k * 0.035, 0.55 * v));
   } else { /* Abschlag G→A */
-    frets.forEach((f, i) => pluck(stringFreq(i, f), now + i * 0.045, 0.8));
+    frets.forEach((f, i) => pluck(stringFreq(i, f), now + i * 0.045, 0.8 * v));
   }
+}
+/* Melodieton: kräftiger gezupft als die Begleitung, plus ein leiser
+   Sinus-Anteil, der den Ton trägt – so hebt sich die Melodie klar
+   vom Strumming ab, ohne schrill zu werden. */
+function playMelodyNote(midi, when, durSec){
+  if (!ensureAudio()) return;
+  const freq = 440 * Math.pow(2, (midi - 69) / 12);
+  pluck(freq, when, 1.05);
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = "sine"; osc.frequency.value = freq;
+  const hold = Math.max(0.18, Math.min(durSec || 0.5, 1.4));
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.14, when + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.001, when + hold);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(when); osc.stop(when + hold + 0.05);
 }
 /* Dezenter Metronom-Klick */
 function click(when, accent){
@@ -785,16 +967,25 @@ async function applyWakeLock(){
     }
   }catch(e){ /* z. B. Akku-Sparmodus: einfach ohne Wake Lock weiter */ }
 }
-$("#wakeToggle").addEventListener("change", applyWakeLock);
+$("#wakeToggle").addEventListener("change", e => {
+  $("#wakeTogglePro").checked = e.target.checked; applyWakeLock();
+});
+$("#wakeTogglePro").addEventListener("change", e => {
+  $("#wakeToggle").checked = e.target.checked; applyWakeLock();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && $("#wakeToggle").checked) applyWakeLock();
 });
 
-/* ---------- Lautstärke ---------- */
-$("#volume").addEventListener("input", e => {
-  settings.volume = Number(e.target.value); store.set("volume", settings.volume);
+/* ---------- Lautstärke (Menü + Pro-Leiste, synchron) ---------- */
+function setVolume(v){
+  settings.volume = Number(v); store.set("volume", settings.volume);
+  $("#volume").value = settings.volume;
+  $("#volumePro").value = settings.volume;
   if (masterGain) masterGain.gain.value = settings.volume / 100 * 0.9;
-});
+}
+$("#volume").addEventListener("input", e => setVolume(e.target.value));
+$("#volumePro").addEventListener("input", e => setVolume(e.target.value));
 
 /* ---------- Akkord-Karten ---------- */
 function chordCard(name){
@@ -1066,54 +1257,128 @@ $("#trainerBtn").addEventListener("click", () => trainer.running ? stopTrainer()
 
 /* ---------- Lieder (gemeinfreie Traditionals, ChordPro-ähnlich) ---------- */
 const SONGS = [
-  { title:"Alle Jahre wieder", meta:"Traditionell · C-Dur · ruhig strummen, z. B. „Nur Abschläge“",
+  /* Jedes Lied hat seine eigene Melodie, Akkordfolge, Taktart und sein
+     eigenes Tempo. bars = Takte der ersten Strophe (Jingle Bells:
+     Strophe + Refrain). Pro Takt:
+       c   = Akkord(e), bei Wechsel im Takt mit Schlägen, z. B. "C:2 G7:2"
+       n   = Melodie als "Ton:Schläge", R = Pause, z. B. "G4:1.5 A4:0.5"
+       seq = welcher Akkord im Liedtext dazu aufleuchtet
+     beats = Schläge pro Takt (Viertel), bpm = Tempo-Vorschlag. */
+  { title:"Alle Jahre wieder",
+    meta:"Traditionell · C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 84 · ruhige Abschläge",
+    bpm:84, beats:4, time:"4/4", pattern:"halbe",
     lines:[
       "[C]Alle Jahre [G7]wieder [C]kommt das Christus[G7]kind",
-      "[C]auf die Erde [F]nieder, [C]wo wir [G7]Menschen [C]sind.",
+      "[C]auf die [F]Erde nieder, [C]wo wir [G7]Menschen [C]sind.",
       "",
       "[C]Kehrt mit seinem [G7]Segen [C]ein in jedes [G7]Haus,",
-      "[C]geht auf allen [F]Wegen [C]mit uns [G7]ein und [C]aus.",
+      "[C]geht auf [F]allen Wegen [C]mit uns [G7]ein und [C]aus.",
       "",
       "[C]Steht auch mir zur [G7]Seite [C]still und unerk[G7]annt,",
-      "[C]dass es treu mich [F]leite [C]an der [G7]lieben [C]Hand."
+      "[C]dass es [F]treu mich leite [C]an der [G7]lieben [C]Hand."
+    ],
+    bars:[
+      { c:"C",        seq:0, n:"G4:1.5 A4:0.5 G4:1 F4:1" },
+      { c:"C:2 G7:2", seq:1, n:"E4:2 D4:2" },
+      { c:"C",        seq:2, n:"C4:1 D4:0.5 E4:0.5 F4:1 E4:1" },
+      { c:"G7",       seq:3, n:"D4:2 R:2" },
+      { c:"C:2 F:2",  seq:4, n:"E4:1 G4:1 A4:1 G4:1" },
+      { c:"F:2 G7:2", seq:5, n:"C5:2 B4:1 A4:1" },
+      { c:"C:2 G7:2", seq:7, n:"G4:1 F4:0.5 E4:0.5 F4:1 G4:1" },
+      { c:"C",        seq:8, n:"E4:2 R:2" }
     ]},
-  { title:"O Tannenbaum", meta:"Traditionell · C-Dur · Lagerfeuer-Muster passt gut",
+  { title:"O Tannenbaum",
+    meta:"Traditionell · C-Dur · 3/4-Walzertakt mit Auftakt · Tempo-Vorschlag ♩ = 96",
+    bpm:96, beats:3, time:"3/4", pattern:"lagerfeuer",
     lines:[
-      "[C]O Tannenbaum, o [F]Tannen[C]baum,",
+      "[C]O Tannenbaum, o Tannenbaum,",
       "wie [G7]treu sind deine [C]Blätter!",
-      "[C]Du grünst nicht nur zur [F]Sommer[C]zeit,",
-      "nein, [G7]auch im Winter, [C]wenn es schneit.",
-      "[C]O Tannenbaum, o [F]Tannen[C]baum,",
+      "[C]Du grünst nicht nur zur [F]Sommerzeit,",
+      "nein, [G7]auch im Winter, wenn es [C]schneit.",
+      "[C]O Tannenbaum, o Tannenbaum,",
       "wie [G7]treu sind deine [C]Blätter!",
       "",
-      "[C]O Tannenbaum, o [F]Tannen[C]baum,",
+      "[C]O Tannenbaum, o Tannenbaum,",
       "du [G7]kannst mir sehr ge[C]fallen!",
-      "[C]Wie oft hat nicht zur [F]Weihnachts[C]zeit",
+      "[C]Wie oft hat nicht zur [F]Weihnachtszeit",
       "ein [G7]Baum von dir mich [C]hoch erfreut!",
-      "[C]O Tannenbaum, o [F]Tannen[C]baum,",
+      "[C]O Tannenbaum, o Tannenbaum,",
       "du [G7]kannst mir sehr ge[C]fallen!"
+    ],
+    bars:[
+      { c:"C",        seq:0, beats:0.5, n:"G4:0.5" },
+      { c:"C",        seq:0, n:"C5:0.75 C5:0.25 C5:1.5 D5:0.5" },
+      { c:"C",        seq:0, n:"E5:0.75 E5:0.25 E5:1.5 E5:0.5" },
+      { c:"G7",       seq:1, n:"D5:0.5 E5:0.5 F5:1 B4:1" },
+      { c:"C:2 G7:1", seq:2, n:"D5:1 C5:1 R:0.5 G5:0.5" },
+      { c:"C",        seq:3, n:"G5:0.75 E5:0.25 A5:1.5 G5:0.5" },
+      { c:"F",        seq:4, n:"G5:0.75 F5:0.25 F5:1.5 F5:0.5" },
+      { c:"G7",       seq:5, n:"F5:0.5 D5:0.5 G5:1 F5:1" },
+      { c:"C:2 G7:1", seq:6, n:"F5:1 E5:0.5 E5:0.5 R:0.5 G4:0.5" },
+      { c:"C",        seq:7, n:"C5:0.75 C5:0.25 C5:1.5 D5:0.5" },
+      { c:"C",        seq:7, n:"E5:0.75 E5:0.25 E5:1.5 E5:0.5" },
+      { c:"G7",       seq:8, n:"D5:0.5 E5:0.5 F5:1 B4:1" },
+      { c:"C",        seq:9, n:"D5:1 C5:2" }
     ]},
-  { title:"Jingle Bells", meta:"James Pierpont, 1857 · C-Dur · fröhlich und flott",
+  { title:"Jingle Bells",
+    meta:"James Pierpont, 1857 · C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 126 · flott, Strophe + Refrain",
+    bpm:126, beats:4, time:"4/4", pattern:"abauf",
     lines:[
       "[C]Dashing through the snow,",
-      "in a [F]one-horse open [C]sleigh,",
-      "[C]o'er the fields we [Am]go,",
-      "[D7]laughing all the [G7]way.",
+      "in a one-horse open [F]sleigh,",
+      "[F]o'er the fields we [G7]go,",
+      "laughing all the [C]way.",
       "[C]Bells on bobtail ring,",
-      "[F]making spirits [C]bright,",
-      "[C]what fun it is to [G7]ride and sing",
-      "a [F]sleighing [G7]song to[C]night!",
+      "making spirits [F]bright,",
+      "[F]what fun it is to [C]ride and sing",
+      "a [G7]sleighing song to[C]night!",
       "",
       "[C]Jingle bells, jingle bells,",
-      "[F]jingle all the [C]way!",
-      "[C]Oh, what fun it [Am]is to ride",
+      "jingle all the way!",
+      "[F]Oh, what fun it [C]is to ride",
       "in a [D7]one-horse open [G7]sleigh!",
       "[C]Jingle bells, jingle bells,",
-      "[F]jingle all the [C]way!",
-      "[C]Oh, what fun it [G7]is to ride",
-      "in a [F]one-horse [G7]open [C]sleigh!"
+      "jingle all the way!",
+      "[F]Oh, what fun it [C]is to ride",
+      "in a [G7]one-horse open [C]sleigh!"
+    ],
+    bars:[
+      { c:"C",        seq:0,  n:"G4:1 E5:1 D5:1 C5:1" },
+      { c:"C",        seq:0,  n:"G4:2 G4:1 G4:1" },
+      { c:"C",        seq:0,  n:"G4:1 E5:1 D5:1 C5:1" },
+      { c:"F",        seq:1,  n:"A4:4" },
+      { c:"F",        seq:2,  n:"A4:1 F5:1 E5:1 D5:1" },
+      { c:"G7",       seq:3,  n:"B4:2 G5:1 G5:1" },
+      { c:"G7:2 C:2", seq:4,  n:"F5:1 D5:1 E5:2" },
+      { c:"C",        seq:5,  n:"G4:1 E5:1 D5:1 C5:1" },
+      { c:"C",        seq:5,  n:"G4:4" },
+      { c:"C",        seq:5,  n:"G4:1 E5:1 D5:1 C5:1" },
+      { c:"F",        seq:6,  n:"A4:4" },
+      { c:"F",        seq:7,  n:"A4:1 A4:1 F5:1 E5:1" },
+      { c:"C",        seq:8,  n:"D5:1 G5:1 G5:1 G5:1" },
+      { c:"G7",       seq:9,  n:"A5:1 G5:1 F5:1 D5:1" },
+      { c:"C",        seq:10, n:"C5:4" },
+      { c:"C",        seq:10, n:"R:4" },
+      { c:"C",        seq:11, n:"E5:1 E5:1 E5:2" },
+      { c:"C",        seq:11, n:"E5:1 E5:1 E5:2" },
+      { c:"C",        seq:11, n:"E5:1 G5:1 C5:1.5 D5:0.5" },
+      { c:"C",        seq:11, n:"E5:3 R:1" },
+      { c:"F",        seq:12, n:"F5:1 F5:1 F5:1 F5:1" },
+      { c:"F:1 C:3",  seq:13, n:"F5:1 E5:1 E5:1 E5:1" },
+      { c:"D7",       seq:14, n:"E5:1 D5:1 D5:1 E5:1" },
+      { c:"G7",       seq:15, n:"D5:2 G5:2" },
+      { c:"C",        seq:16, n:"E5:1 E5:1 E5:2" },
+      { c:"C",        seq:16, n:"E5:1 E5:1 E5:2" },
+      { c:"C",        seq:16, n:"E5:1 G5:1 C5:1.5 D5:0.5" },
+      { c:"C",        seq:16, n:"E5:3 R:1" },
+      { c:"F",        seq:17, n:"F5:1 F5:1 F5:1 F5:1" },
+      { c:"F:1 C:3",  seq:18, n:"F5:1 E5:1 E5:1 E5:1" },
+      { c:"G7",       seq:19, n:"G5:1 G5:1 F5:1 D5:1" },
+      { c:"C",        seq:20, n:"C5:4" }
     ]},
-  { title:"Stille Nacht", meta:"Gruber / Mohr, 1818 · C-Dur · langsam, sanfte Abschläge",
+  { title:"Stille Nacht",
+    meta:"Gruber / Mohr, 1818 · C-Dur · 6/8-Takt, wiegend · Tempo-Vorschlag ♩ = 66 · sanft strummen",
+    bpm:66, beats:3, time:"6/8", pattern:"lagerfeuer",
     lines:[
       "[C]Stille Nacht, heilige Nacht!",
       "[G7]Alles schläft, einsam [C]wacht",
@@ -1128,9 +1393,25 @@ const SONGS = [
       "[F]da uns schlägt die rettende [C]Stund,",
       "[G7]Christ, in deiner Ge[C]burt,",
       "[G7]Christ, in deiner Ge[C]burt."
+    ],
+    bars:[
+      { c:"C",            seq:0,  n:"G4:0.75 A4:0.25 G4:0.5 E4:1 R:0.5" },
+      { c:"C",            seq:0,  n:"G4:0.75 A4:0.25 G4:0.5 E4:1 R:0.5" },
+      { c:"G7",           seq:1,  n:"D5:1 D5:0.5 B4:1.5" },
+      { c:"C",            seq:2,  n:"C5:1 C5:0.5 G4:1.5" },
+      { c:"F",            seq:3,  n:"A4:1 A4:0.5 C5:0.75 B4:0.25 A4:0.5" },
+      { c:"C",            seq:4,  n:"G4:0.75 A4:0.25 G4:0.5 E4:1 R:0.5" },
+      { c:"F",            seq:5,  n:"A4:1 A4:0.5 C5:0.75 B4:0.25 A4:0.5" },
+      { c:"C",            seq:6,  n:"G4:0.75 A4:0.25 G4:0.5 E4:1 R:0.5" },
+      { c:"G7",           seq:7,  n:"D5:0.75 D5:0.25 D5:0.5 F5:0.75 D5:0.25 B4:0.5" },
+      { c:"C",            seq:8,  n:"C5:1.5 E5:1 R:0.5" },
+      { c:"C:1.5 G7:1.5", seq:9,  n:"C5:0.75 G4:0.25 E4:0.5 G4:0.75 F4:0.25 D4:0.5" },
+      { c:"C",            seq:10, n:"C4:3" }
     ]}
 ];
 let songIdx = Math.min(settings.song || 0, SONGS.length - 1);
+let customSong = null;   // aus dem Archiv geladenes eigenes Lied
+function activeSong(){ return customSong || SONGS[songIdx]; }
 let transpose = 0;
 const ROOTS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 function transposeChord(name, semis){
@@ -1167,10 +1448,10 @@ function renderSongLine(line){
   return html + "</div>";
 }
 function renderSong(){
-  const song = SONGS[songIdx];
+  const song = activeSong();
   chordSeqIdx = 0;
-  $("#songBox").innerHTML = "<h2>" + song.title + "</h2>" +
-    '<div class="song-meta">' + song.meta +
+  $("#songBox").innerHTML = "<h2>" + escHtml(song.title) + "</h2>" +
+    '<div class="song-meta">' + escHtml(song.meta) +
     (transpose !== 0 ? " · transponiert um " + (transpose > 0 ? "+" : "") + transpose + " Halbton" + (Math.abs(transpose) === 1 ? "" : "e") : "") +
     "</div>" + song.lines.map(renderSongLine).join("");
   $("#songBox").scrollTop = 0;
@@ -1184,15 +1465,15 @@ function renderSong(){
   $("#usedChords").innerHTML = used.map(c =>
     '<button class="used-chord" data-popup="' + c + '" aria-label="Griffbild ' + displayChord(c) + '">' +
     '<div class="uc-name">' + displayChord(c) + '</div>' + chordDiagram(c, 84) + "</button>").join("");
-  $$("#songList .chip").forEach((chip, i) => chip.setAttribute("aria-pressed", i === songIdx ? "true" : "false"));
+  $$("#songList .chip").forEach((chip, i) => chip.setAttribute("aria-pressed", !customSong && i === songIdx ? "true" : "false"));
 }
 $("#songList").innerHTML = SONGS.map((s, i) =>
   '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>').join("");
 $$("#songList .chip").forEach(chip => chip.addEventListener("click", () => {
-  songIdx = Number(chip.dataset.song); transpose = 0;
+  songIdx = Number(chip.dataset.song); customSong = null; transpose = 0;
   $("#transposeVal").textContent = "0";
   settings.song = songIdx; store.set("song", songIdx);
-  stopAutoScroll(); stopSongPlay(false); renderSong();
+  stopAutoScroll(); stopSongPlay(false); applySongDefaults(); renderSong();
 }));
 function setTranspose(delta){
   transpose = Math.max(-6, Math.min(6, transpose + delta));
@@ -1223,14 +1504,83 @@ $("#scrollSpeed").addEventListener("input", e => {
 });
 
 
-/* ---------- Lied vorspielen (Akkordfolge mit Strumming) ---------- */
-let songPlay = { running:false, timer:null, seq:[], bar:0, step:0, countIn:0, nextTime:0 };
-function songChordSequence(){
-  const seq = [];
-  SONGS[songIdx].lines.join(" ").replace(/\[([^\]]+)\]/g, (m, c) => {
-    seq.push(transposeChord(c, transpose)); return m;
+/* ---------- Lied vorspielen: eigene Melodie + Begleitung ----------
+   Jedes Lied bringt Melodie, Akkordfolge, Taktart und Tempo mit
+   (siehe SONGS.bars). Die Melodie wird kräftig gezupft, die
+   Akkord-Begleitung leiser darunter gestrummt – so klingt jedes
+   Lied erkennbar anders statt nur nach derselben Akkordfolge. */
+let songPlay = { running:false, timer:null, timeouts:[], events:[], idx:0, startAt:0, totalBeats:0, beatDur:0.6 };
+const NOTE_SEMI = { C:0, "C#":1, D:2, "D#":3, E:4, F:5, "F#":6, G:7, "G#":8, A:9, "A#":10, B:11 };
+function noteToMidi(token){
+  const m = token.match(/^([A-G]#?)(\d)$/); if (!m) return null;
+  return 12 * (Number(m[2]) + 1) + NOTE_SEMI[m[1]];
+}
+/* Akkord-Segmente eines Takts: "C" oder "C:2 G7:2" (Schläge) */
+function barChords(bar, barBeats){
+  let at = 0;
+  return bar.c.split(" ").map(part => {
+    const bits = part.split(":");
+    const dur = bits[1] ? parseFloat(bits[1]) : barBeats;
+    const seg = { name: transposeChord(bits[0], transpose), at: at, dur: dur };
+    at += dur;
+    return seg;
   });
-  return seq;
+}
+function chordAtBeat(segs, offset){
+  let cur = segs[0];
+  segs.forEach(s => { if (offset >= s.at - 0.001) cur = s; });
+  return cur.name;
+}
+/* Strumming-Schläge für einen Takt – Muster passt sich der Taktart an:
+   4/4 wie im Trainer, 3/4 als Walzer, 6/8 wiegend in zwei Dreiergruppen. */
+function strumStepsFor(song, barBeats){
+  const pat = settings.songPattern;
+  if (barBeats < 1) return [{ at:0, dir:"↓" }];            // Auftakt
+  const steps = [];
+  if (pat === "abschlag"){
+    for (let b = 0; b < barBeats; b++) steps.push({ at:b, dir:"↓" });
+  } else if (pat === "halbe"){
+    steps.push({ at:0, dir:"↓" });
+    if (barBeats >= 3) steps.push({ at:barBeats / 2, dir:"↓" });
+    if (barBeats === 3) steps.push({ at:2, dir:"↑" });
+  } else if (pat === "abauf"){
+    for (let i = 0; i < barBeats * 2; i++) steps.push({ at:i / 2, dir:i % 2 ? "↑" : "↓" });
+  } else { /* lagerfeuer */
+    const seq = song.time === "6/8" ? ["↓","↑","↑","↓","↑","↑"]
+      : barBeats === 3 ? ["↓","–","↓","↑","–","↑"]
+      : ["↓","–","↓","↑","–","↑","↓","↑"];
+    seq.forEach((dir, i) => { if (dir !== "–" && i / 2 < barBeats) steps.push({ at:i / 2, dir:dir }); });
+  }
+  return steps;
+}
+/* Alle Ereignisse des Lieds auf einer Schlag-Zeitachse aufbauen */
+function buildSongEvents(song){
+  const events = [];
+  let beat = 0;
+  song.bars.forEach((bar, barIdx) => {
+    const barBeats = bar.beats || song.beats;
+    const segs = barChords(bar, barBeats);
+    events.push({ beat:beat, type:"bar", barIdx:barIdx,
+      chord:segs.map(s => displayChord(s.name)).join(" → "), seq:bar.seq });
+    strumStepsFor(song, barBeats).forEach(st => {
+      events.push({ beat:beat + st.at, type:"strum", dir:st.dir,
+        chord:chordAtBeat(segs, st.at) });
+    });
+    let at = 0;
+    bar.n.split(" ").forEach(token => {
+      const bits = token.split(":");
+      const dur = parseFloat(bits[1]) || 1;
+      if (bits[0] !== "R"){
+        const midi = noteToMidi(bits[0]);
+        if (midi !== null)
+          events.push({ beat:beat + at, type:"note", midi:midi + transpose, dur:dur });
+      }
+      at += dur;
+    });
+    beat += barBeats;
+  });
+  events.sort((a, b) => a.beat - b.beat);
+  return { events:events, totalBeats:beat };
 }
 function highlightSongChord(idx){
   $$("#songBox .seg-chord").forEach(el =>
@@ -1243,54 +1593,76 @@ function highlightSongChord(idx){
       box.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 }
-function songPlayTick(){
+function songPlaySchedule(){
   if (!songPlay.running) return;
-  const beatDur = 60 / settings.songBpm;
-  if (songPlay.countIn > 0){
-    $("#songPlayStatus").textContent = "Vorzähler: " + songPlay.countIn + " …";
-    click(null, songPlay.countIn === 4);
-    songPlay.countIn--;
-    songPlay.nextTime += beatDur * 1000;
-  } else {
-    const pat = PATTERNS[settings.songPattern] || PATTERNS.lagerfeuer;
-    const chord = songPlay.seq[songPlay.bar];
-    const stepInBar = songPlay.step % pat.steps.length;
-    if (stepInBar === 0){
-      highlightSongChord(songPlay.bar);
-      $("#songPlayStatus").textContent = "▶ " + SONGS[songIdx].title + " · Akkord " +
-        displayChord(chord) + " (" + (songPlay.bar + 1) + "/" + songPlay.seq.length + ")";
+  const ahead = audioCtx.currentTime + 0.4;
+  while (songPlay.idx < songPlay.events.length){
+    const ev = songPlay.events[songPlay.idx];
+    const when = songPlay.startAt + ev.beat * songPlay.beatDur;
+    if (when > ahead) break;
+    songPlay.idx++;
+    if (ev.type === "note"){
+      if ($("#melodyToggle").checked)
+        playMelodyNote(ev.midi, when, ev.dur * songPlay.beatDur);
+    } else if (ev.type === "strum"){
+      playChord(ev.chord, ev.dir === "↑" ? "aufschlag" : "strum", when, 0.34);
+    } else if (ev.type === "bar"){
+      const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+      songPlay.timeouts.push(setTimeout(() => {
+        if (!songPlay.running) return;
+        highlightSongChord(ev.seq);
+        $("#songPlayStatus").textContent = "▶ Takt " + (ev.barIdx + 1) +
+          "/" + activeSong().bars.length + " · Akkord " + ev.chord +
+          ($("#melodyToggle").checked ? " · Melodie an" : " · nur Begleitung");
+      }, delay));
     }
-    const sym = pat.steps[stepInBar];
-    if (sym === "↓") playChord(chord, "strum");
-    if (sym === "↑") playChord(chord, "aufschlag");
-    songPlay.step++;
-    if (songPlay.step % pat.steps.length === 0){
-      songPlay.bar++;
-      if (songPlay.bar >= songPlay.seq.length){
-        songPlay.nextTime += beatDur * 1000 / pat.perBeat;
-        songPlay.timer = setTimeout(() => stopSongPlay(true), Math.max(10, songPlay.nextTime - performance.now()));
-        return;
-      }
-    }
-    songPlay.nextTime += beatDur * 1000 / pat.perBeat;
   }
-  songPlay.timer = setTimeout(songPlayTick, Math.max(10, songPlay.nextTime - performance.now()));
+  if (songPlay.idx >= songPlay.events.length){
+    const endDelay = Math.max(50,
+      (songPlay.startAt + songPlay.totalBeats * songPlay.beatDur - audioCtx.currentTime) * 1000 + 400);
+    songPlay.timer = setTimeout(() => stopSongPlay(true), endDelay);
+    return;
+  }
+  songPlay.timer = setTimeout(songPlaySchedule, 90);
 }
 function startSongPlay(){
-  ensureAudio();
-  const seq = songChordSequence();
-  if (!seq.length) return;
-  songPlay = { running:true, timer:null, seq:seq, bar:0, step:0, countIn:4, nextTime:performance.now() };
+  ensureAudio(); if (!audioCtx) return;
+  const song = activeSong();
+  const built = buildSongEvents(song);
+  songPlay = { running:true, timer:null, timeouts:[], events:built.events, idx:0,
+    startAt:0, totalBeats:built.totalBeats, beatDur:60 / settings.songBpm };
   $("#songPlayBtn").textContent = "⏹ Stopp";
-  songPlayTick();
+  /* Vorzähler in der Taktart des Lieds (3/4 und 6/8 zählen 3, 4/4 zählt 4) */
+  const countBeats = song.beats;
+  const t0 = audioCtx.currentTime + 0.08;
+  for (let i = 0; i < countBeats; i++){
+    click(t0 + i * songPlay.beatDur, i === 0);
+    songPlay.timeouts.push(setTimeout(() => {
+      if (songPlay.running)
+        $("#songPlayStatus").textContent = "Vorzähler (" + song.time + "): " + (countBeats - i) + " …";
+    }, Math.max(0, (t0 + i * songPlay.beatDur - audioCtx.currentTime) * 1000)));
+  }
+  songPlay.startAt = t0 + countBeats * songPlay.beatDur;
+  songPlaySchedule();
 }
 function stopSongPlay(finished){
   if (songPlay.timer) clearTimeout(songPlay.timer);
+  (songPlay.timeouts || []).forEach(clearTimeout);
   const was = songPlay.running;
   songPlay.running = false;
   $("#songPlayBtn").textContent = "▶ Lied vorspielen";
   $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
   if (was) $("#songPlayStatus").textContent = finished ? "✓ Fertig – nochmal?" : "";
+}
+/* Beim Liedwechsel Tempo + Strumming des Lieds übernehmen,
+   damit jedes Lied gleich in seinem eigenen Tempo startet. */
+function applySongDefaults(){
+  const song = activeSong();
+  settings.songBpm = song.bpm; store.set("songBpm", settings.songBpm);
+  settings.songPattern = song.pattern; store.set("songPattern", settings.songPattern);
+  $("#songBpm").value = settings.songBpm;
+  $("#songBpmVal").textContent = settings.songBpm + " BPM";
+  $("#songPattern").value = settings.songPattern;
 }
 $("#songPlayBtn").addEventListener("click", () => songPlay.running ? stopSongPlay(false) : startSongPlay());
 $("#songBpm").addEventListener("input", e => {
@@ -1300,6 +1672,387 @@ $("#songBpm").addEventListener("input", e => {
 $("#songPattern").addEventListener("change", e => {
   settings.songPattern = e.target.value; store.set("songPattern", settings.songPattern);
 });
+
+/* ---------- Archiv: MIDI-Import, eigene Lieder ----------
+   Wie in der Klavier-App: MIDI-Datei importieren, daraus Melodie und
+   Akkorde erkennen, im Archiv speichern, laden, vorspielen, löschen.
+   Gespeichert wird das erkannte Lied (Melodie + Akkorde) auf diesem
+   Gerät; als Sicherung gibt es in Pro Export/Import als Datei. */
+
+/* === MIDI-Parser Anfang (reine Funktionen, ohne DOM) === */
+const MIDI_ROOTS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function parseMidi(buffer){
+  const bytes = new Uint8Array(buffer);
+  let pos = 0;
+  const u32 = () => { const v = (bytes[pos] << 24 | bytes[pos+1] << 16 |
+    bytes[pos+2] << 8 | bytes[pos+3]) >>> 0; pos += 4; return v; };
+  const u16 = () => { const v = bytes[pos] << 8 | bytes[pos+1]; pos += 2; return v; };
+  const tag = () => { const s = String.fromCharCode(bytes[pos], bytes[pos+1],
+    bytes[pos+2], bytes[pos+3]); pos += 4; return s; };
+  if (bytes.length < 14 || tag() !== "MThd") throw new Error("Keine MIDI-Datei");
+  const headerLen = u32();
+  u16();                                   // Format 0/1/2
+  const trackCount = u16();
+  const division = u16();
+  pos += Math.max(0, headerLen - 6);
+  if (division & 0x8000) throw new Error("SMPTE-Zeitbasis wird nicht unterstützt");
+  const ppq = division || 480;
+  const notes = [];
+  let bpm = null, beatsPerBar = 4, timeLabel = "4/4", maxTick = 0;
+  for (let t = 0; t < trackCount && pos < bytes.length; t++){
+    if (tag() !== "MTrk") break;
+    const trackLen = u32();
+    const trackEnd = pos + trackLen;
+    let tick = 0, running = 0;
+    const open = {};                       // Kanal:Note -> Startliste
+    const vlq = () => { let v = 0, b;
+      do { b = bytes[pos++]; v = (v << 7) | (b & 0x7f); } while (b & 0x80 && pos < trackEnd);
+      return v; };
+    while (pos < trackEnd){
+      tick += vlq();
+      let status = bytes[pos];
+      if (status & 0x80){ pos++; running = status; } else status = running;
+      const type = status & 0xf0, channel = status & 0x0f;
+      if (status === 0xff){                // Meta-Event
+        const meta = bytes[pos++], len = vlq(), start = pos;
+        if (meta === 0x51 && len === 3 && bpm === null){
+          const mpqn = bytes[pos] << 16 | bytes[pos+1] << 8 | bytes[pos+2];
+          if (mpqn > 0) bpm = Math.round(60000000 / mpqn);
+        }
+        if (meta === 0x58 && len >= 2 && timeLabel === "4/4"){
+          const num = bytes[pos], den = Math.pow(2, bytes[pos+1]);
+          beatsPerBar = num * 4 / den;
+          timeLabel = num + "/" + den;
+        }
+        pos = start + len;
+      } else if (status === 0xf0 || status === 0xf7){
+        pos += vlq();
+      } else if (type === 0x90 || type === 0x80){
+        const note = bytes[pos], vel = bytes[pos+1]; pos += 2;
+        const key = channel + ":" + note;
+        if (type === 0x90 && vel > 0){
+          (open[key] = open[key] || []).push({ tick:tick, vel:vel });
+        } else if (open[key] && open[key].length){
+          const s = open[key].shift();
+          if (channel !== 9)               // Kanal 10 = Schlagzeug, keine Melodie
+            notes.push({ start:s.tick / ppq, dur:Math.max(0.1, (tick - s.tick) / ppq),
+              midi:note, track:t, channel:channel, vel:s.vel });
+        }
+      } else if (type === 0xc0 || type === 0xd0){
+        pos += 1;
+      } else {
+        pos += 2;
+      }
+      if (tick > maxTick) maxTick = tick;
+    }
+    /* Noten ohne Ende am Track-Schluss schließen */
+    Object.keys(open).forEach(key => {
+      const bits = key.split(":");
+      open[key].forEach(s => {
+        if (Number(bits[0]) !== 9)
+          notes.push({ start:s.tick / ppq, dur:1, midi:Number(bits[1]),
+            track:t, channel:Number(bits[0]), vel:s.vel });
+      });
+    });
+    pos = trackEnd;
+  }
+  if (!notes.length) throw new Error("Keine Noten in der MIDI-Datei gefunden");
+  notes.sort((a, b) => a.start - b.start || b.midi - a.midi);
+  return { notes:notes, bpm:bpm || 120, beatsPerBar:beatsPerBar,
+    timeLabel:timeLabel, durationBeats:maxTick / ppq };
+}
+/* Akkord eines Takts aus den Tonklassen erkennen (Dur/Moll/7) */
+function detectChord(barNotes, fallback){
+  if (!barNotes.length) return fallback || "C";
+  const weight = new Array(12).fill(0);
+  let bass = 127;
+  barNotes.forEach(n => {
+    weight[n.midi % 12] += n.overlap;
+    if (n.midi < bass) bass = n.midi;
+  });
+  const templates = [ { suffix:"", tones:[0,4,7] },
+                      { suffix:"m", tones:[0,3,7] },
+                      { suffix:"7", tones:[0,4,7,10] } ];
+  let best = null, bestScore = -Infinity;
+  for (let root = 0; root < 12; root++){
+    templates.forEach(tpl => {
+      let score = 0;
+      for (let pc = 0; pc < 12; pc++){
+        const rel = (pc - root + 12) % 12;
+        score += tpl.tones.includes(rel) ? weight[pc] : -0.6 * weight[pc];
+      }
+      if (bass % 12 === root) score += 0.8;          // Basston = Grundton
+      if (tpl.suffix === "7") score -= 0.15;         // Dur/Moll bevorzugen
+      if (score > bestScore){ bestScore = score; best = MIDI_ROOTS[root] + tpl.suffix; }
+    });
+  }
+  return best;
+}
+function fmtDur(d){ return String(Math.round(d * 100) / 100); }
+/* Aus geparsten MIDI-Noten ein spielbares Lied bauen:
+   Melodie = höchste Note der höchsten Spur, Akkord pro Takt. */
+function midiToSong(parsed, title){
+  const beats = Math.min(6, Math.max(2, parsed.beatsPerBar));
+  const q = v => Math.round(v * 4) / 4;              // auf Sechzehntel runden
+  /* Melodie-Spur: höchste durchschnittliche Tonhöhe mit genug Noten */
+  const byTrack = {};
+  parsed.notes.forEach(n => { (byTrack[n.track] = byTrack[n.track] || []).push(n); });
+  let melodyNotes = parsed.notes, bestAvg = -1;
+  Object.values(byTrack).forEach(list => {
+    if (list.length < 4) return;
+    const avg = list.reduce((a, n) => a + n.midi, 0) / list.length;
+    if (avg > bestAvg){ bestAvg = avg; melodyNotes = list; }
+  });
+  /* Einstimmig machen: pro Einsatz die höchste Note */
+  const byOnset = {};
+  melodyNotes.forEach(n => {
+    const at = q(n.start);
+    if (!byOnset[at] || n.midi > byOnset[at].midi)
+      byOnset[at] = { start:at, dur:Math.max(0.25, q(n.dur)), midi:n.midi };
+  });
+  const melody = Object.values(byOnset).sort((a, b) => a.start - b.start);
+  const lastEnd = Math.max(parsed.durationBeats,
+    melody.length ? melody[melody.length - 1].start + melody[melody.length - 1].dur : 0);
+  const barCount = Math.min(256, Math.max(1, Math.ceil(lastEnd / beats - 0.001)));
+  const bars = [];
+  let prevChord = "C";
+  for (let b = 0; b < barCount; b++){
+    const barStart = b * beats, barEnd = barStart + beats;
+    /* Melodie-Tokens dieses Takts mit Pausen auffüllen */
+    const inBar = melody.filter(n => n.start >= barStart - 0.001 && n.start < barEnd - 0.001);
+    const tokens = [];
+    let cursor = 0;
+    inBar.forEach((n, i) => {
+      const at = Math.min(beats, Math.max(0, n.start - barStart));
+      if (at > cursor + 0.001) tokens.push("R:" + fmtDur(at - cursor));
+      const nextAt = i + 1 < inBar.length ? inBar[i + 1].start - barStart : beats;
+      const dur = Math.max(0.25, Math.min(n.dur, nextAt - at, beats - at));
+      const name = MIDI_ROOTS[n.midi % 12] + (Math.floor(n.midi / 12) - 1);
+      tokens.push(name + ":" + fmtDur(dur));
+      cursor = at + dur;
+    });
+    if (cursor < beats - 0.001) tokens.push("R:" + fmtDur(beats - cursor));
+    if (!tokens.length) tokens.push("R:" + fmtDur(beats));
+    /* Akkord aus allen Noten, die in den Takt hineinragen */
+    const barNotes = parsed.notes
+      .map(n => ({ midi:n.midi,
+        overlap:Math.min(n.start + n.dur, barEnd) - Math.max(n.start, barStart) }))
+      .filter(n => n.overlap > 0.01);
+    const chord = detectChord(barNotes, prevChord);
+    prevChord = chord;
+    bars.push({ c:chord, seq:b, n:tokens.join(" ") });
+  }
+  /* Liedtext-Zeilen: Akkord über „Takt n“, 4 Takte pro Zeile */
+  const lines = [];
+  for (let i = 0; i < bars.length; i += 4)
+    lines.push(bars.slice(i, i + 4)
+      .map((bar, k) => "[" + bar.c + "]Takt " + (i + k + 1)).join("  "));
+  const bpm = Math.min(160, Math.max(40, parsed.bpm));
+  return {
+    id:"midi-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
+    title:title || "Eigenes Lied",
+    meta:"Eigenes Lied · MIDI-Import · " + parsed.timeLabel + "-Takt · Tempo-Vorschlag ♩ = " +
+      bpm + " · " + bars.length + " Takte",
+    bpm:bpm, beats:beats, time:parsed.timeLabel,
+    pattern:beats === 3 ? "lagerfeuer" : bpm >= 112 ? "abauf" : "lagerfeuer",
+    lines:lines, bars:bars, created:Date.now()
+  };
+}
+/* === MIDI-Parser Ende === */
+
+/* Archiv auf diesem Gerät speichern/laden */
+const ARCHIVE_KEY = "ukulele_archive_v1";
+let archive = [];
+try{ archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]"); }catch(e){ archive = []; }
+if (!Array.isArray(archive)) archive = [];
+let selectedArchiveId = null;
+let deleteArmedId = null;
+function saveArchive(){
+  try{ localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); return true; }
+  catch(e){
+    $("#archiveStatus").textContent =
+      "⚠ Archiv konnte nicht gespeichert werden (Speicher voll?). " +
+      "Sichere es in Pro als Datei und lösche ein paar Lieder.";
+    return false;
+  }
+}
+function escHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+function archiveSong(id){ return archive.find(s => s.id === id) || null; }
+/* Nur erlaubte Akkord-/Noten-Tokens und Zahlen übernehmen, Rest verwerfen.
+   So kann eine importierte Archiv-Datei kein Markup einschleusen. */
+function sanitizeArchiveSong(s){
+  if (!s || !Array.isArray(s.bars) || !s.bars.length || typeof s.title !== "string")
+    return null;
+  const chordRe = /^[A-G]#?(m|7)?(:[0-9]+(\.[0-9]+)?)?( [A-G]#?(m|7)?(:[0-9]+(\.[0-9]+)?)?)*$/;
+  const noteRe = /^([A-G]#?[0-9]|R):[0-9]+(\.[0-9]+)?( ([A-G]#?[0-9]|R):[0-9]+(\.[0-9]+)?)*$/;
+  const bars = [];
+  for (const bar of s.bars.slice(0, 256)){
+    if (!bar || !chordRe.test(bar.c || "") || !noteRe.test(bar.n || "")) return null;
+    bars.push({ c:bar.c, seq:bars.length, n:bar.n });
+  }
+  const lines = [];
+  for (let i = 0; i < bars.length; i += 4)
+    lines.push(bars.slice(i, i + 4)
+      .map((bar, k) => "[" + bar.c.split(" ")[0].split(":")[0] + "]Takt " + (i + k + 1)).join("  "));
+  const bpm = Math.min(160, Math.max(40, Number(s.bpm) || 100));
+  const beats = Math.min(6, Math.max(2, Number(s.beats) || 4));
+  return {
+    id:"archiv-" + Date.now().toString(36) + "-" +
+      Math.floor(Math.random() * 1e6).toString(36),
+    title:s.title.slice(0, 80),
+    meta:(typeof s.meta === "string" ? s.meta : "Eigenes Lied").slice(0, 160),
+    bpm:bpm, beats:beats,
+    time:/^[0-9]+\/[0-9]+$/.test(s.time || "") ? s.time : "4/4",
+    pattern:["abschlag","lagerfeuer","abauf","halbe"].includes(s.pattern)
+      ? s.pattern : "lagerfeuer",
+    lines:lines, bars:bars, created:Number(s.created) || Date.now()
+  };
+}
+archive = archive.map(sanitizeArchiveSong).filter(Boolean);
+function renderArchive(){
+  $("#archiveEmpty").style.display = archive.length ? "none" : "";
+  $("#archiveList").innerHTML = archive.map(s =>
+    '<div class="archive-item' + (s.id === selectedArchiveId ? " selected" : "") + '">' +
+    '<div class="a-main"><div class="a-title">' + escHtml(s.title) + '</div>' +
+    '<div class="a-meta">' + escHtml(s.time) + '-Takt · ♩ = ' + s.bpm + ' · ' +
+      s.bars.length + ' Takte</div></div>' +
+    '<button class="mini-btn" data-archive-play="' + s.id + '">▶ Vorspielen</button>' +
+    '<button class="mini-btn" data-archive-load="' + s.id + '">Laden</button>' +
+    '<button class="mini-btn" data-archive-show="' + s.id + '">Melodie/Akkorde</button>' +
+    "</div>").join("");
+  const song = archiveSong(selectedArchiveId);
+  $("#archiveDetail").hidden = !song;
+  if (!song) return;
+  $("#archiveTitle").value = song.title;
+  $("#archiveMeta").textContent = song.meta;
+  $("#archiveChords").innerHTML = song.bars.map((bar, i) =>
+    '<button class="chord-chip" data-popup="' + escHtml(bar.c) + '" title="Takt ' + (i + 1) +
+    ' – Griffbild">' + escHtml(displayChord(bar.c)) + "</button>").join("");
+  $("#archiveMelody").innerHTML = song.bars.map((bar, i) =>
+    '<div><span class="m-bar">Takt ' + (i + 1) + " · " + escHtml(displayChord(bar.c)) + ":</span> " +
+    bar.n.split(" ").map(tok => {
+      const bits = tok.split(":");
+      return bits[0] === "R" ? "–" : escHtml(displayChord(bits[0]));
+    }).join(" ") + "</div>").join("");
+  $("#archiveDelete").textContent =
+    deleteArmedId === song.id ? "⚠ Wirklich löschen?" : "🗑 Löschen";
+}
+function loadArchiveSong(song, autoplay){
+  if (!song) return;
+  customSong = song; transpose = 0;
+  $("#transposeVal").textContent = "0";
+  applySongDefaults(); renderSong(); showTab("lieder");
+  $("#songPlayStatus").textContent = "📂 Aus dem Archiv geladen: " + song.title;
+  if (autoplay) startSongPlay();
+}
+async function importMidiFiles(files){
+  const list = Array.from(files || []);
+  if (!list.length) return;
+  let imported = 0, firstId = null;
+  for (const file of list){
+    try{
+      const parsed = parseMidi(await file.arrayBuffer());
+      const title = file.name.replace(/\.(mid|midi)$/i, "").replace(/[_-]+/g, " ").trim()
+        || "Eigenes Lied";
+      const song = midiToSong(parsed, title);
+      archive.unshift(song);
+      if (!firstId) firstId = song.id;
+      imported++;
+    }catch(e){
+      $("#archiveStatus").textContent = "⚠ „" + file.name + "“ konnte nicht gelesen werden: " +
+        (e && e.message ? e.message : "unbekannter Fehler");
+    }
+  }
+  if (imported){
+    selectedArchiveId = firstId; deleteArmedId = null;
+    if (saveArchive())
+      $("#archiveStatus").textContent = "✓ " + imported +
+        (imported === 1 ? " Lied" : " Lieder") +
+        " importiert und im Archiv gespeichert. Melodie und Akkorde stehen unten – " +
+        "mit „Vorspielen“ gleich anhören.";
+    renderArchive();
+  }
+}
+$("#midiBtn").addEventListener("click", () => $("#midiFile").click());
+$("#midiFile").addEventListener("change", e => {
+  importMidiFiles(e.target.files); e.target.value = "";
+});
+const dropZone = $("#dropZone");
+["dragenter","dragover"].forEach(ev => dropZone.addEventListener(ev, e => {
+  e.preventDefault(); dropZone.classList.add("drag");
+}));
+["dragleave","drop"].forEach(ev => dropZone.addEventListener(ev, e => {
+  e.preventDefault(); dropZone.classList.remove("drag");
+}));
+dropZone.addEventListener("drop", e => importMidiFiles(e.dataTransfer.files));
+document.addEventListener("click", e => {
+  const show = e.target.closest("[data-archive-show]");
+  const load = e.target.closest("[data-archive-load]");
+  const play = e.target.closest("[data-archive-play]");
+  if (show){ selectedArchiveId = show.dataset.archiveShow; deleteArmedId = null; renderArchive();
+    $("#archiveDetail").scrollIntoView({ behavior:"smooth", block:"nearest" }); }
+  if (load) loadArchiveSong(archiveSong(load.dataset.archiveLoad), false);
+  if (play) loadArchiveSong(archiveSong(play.dataset.archivePlay), true);
+});
+$("#archivePlay").addEventListener("click", () =>
+  loadArchiveSong(archiveSong(selectedArchiveId), true));
+$("#archiveLoad").addEventListener("click", () =>
+  loadArchiveSong(archiveSong(selectedArchiveId), false));
+$("#archiveRename").addEventListener("click", () => {
+  const song = archiveSong(selectedArchiveId); if (!song) return;
+  const title = $("#archiveTitle").value.trim();
+  if (!title) return;
+  song.title = title;
+  if (saveArchive())
+    $("#archiveStatus").textContent = "✓ Titel gespeichert: " + title;
+  renderArchive();
+});
+$("#archiveDelete").addEventListener("click", () => {
+  const song = archiveSong(selectedArchiveId); if (!song) return;
+  if (deleteArmedId !== song.id){ deleteArmedId = song.id; renderArchive(); return; }
+  archive = archive.filter(s => s.id !== song.id);
+  if (customSong && customSong.id === song.id) customSong = null;
+  selectedArchiveId = archive.length ? archive[0].id : null;
+  deleteArmedId = null;
+  if (saveArchive())
+    $("#archiveStatus").textContent = "🗑 Gelöscht: " + song.title;
+  renderArchive();
+});
+/* Pro: Archiv als Datei sichern / wieder laden (erweiterbares Format) */
+$("#archiveExport").addEventListener("click", () => {
+  const data = JSON.stringify({ app:"ukulele-archiv", version:1, songs:archive }, null, 2);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type:"application/json" }));
+  a.download = "ukulele-archiv.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$("#archiveImportBtn").addEventListener("click", () => $("#archiveImportFile").click());
+$("#archiveImportFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    const songs = Array.isArray(data) ? data : data.songs;
+    if (!Array.isArray(songs)) throw new Error("keine Archiv-Datei");
+    let added = 0;
+    songs.forEach(s => {
+      const clean = sanitizeArchiveSong(s);
+      if (clean){ archive.unshift(clean); added++; }
+    });
+    if (added && saveArchive())
+      $("#archiveStatus").textContent = "✓ " + added + " Lieder aus der Archiv-Datei geladen.";
+    else if (!added)
+      $("#archiveStatus").textContent = "⚠ In der Datei waren keine Lieder.";
+    renderArchive();
+  }catch(err){
+    $("#archiveStatus").textContent = "⚠ Archiv-Datei konnte nicht gelesen werden.";
+  }
+});
+renderArchive();
 
 /* ---------- Akkord-Pop-up ---------- */
 let popupChord = null;
@@ -1332,12 +2085,18 @@ function applyMode(mode){
 }
 $$("[data-mode-btn]").forEach(b => b.addEventListener("click", () => applyMode(b.dataset.modeBtn)));
 $("#menuBtn").addEventListener("click", () => $("#menuOverlay").classList.add("show"));
-$("#hqToggle").addEventListener("change", e => {
-  settings.hq = e.target.checked; store.set("hq", settings.hq);
+/* HQ-Klang: Schalter in der Pro-Leiste (sichtbar) und im Menü, synchron */
+function setHQ(on, demo){
+  settings.hq = !!on; store.set("hq", settings.hq);
+  $("#hqToggle").checked = settings.hq;
+  $("#hqTogglePro").checked = settings.hq;
+  $("#hqStatus").textContent = settings.hq ? "an ✓" : "aus";
   if (reverbGain && audioCtx)
     reverbGain.gain.setTargetAtTime(settings.hq ? 0.38 : 0, audioCtx.currentTime, 0.1);
-  playChord("C", "strum");   // gleich hörbar machen, was sich ändert
-});
+  if (demo) playChord("C", "strum");   // gleich hörbar machen, was sich ändert
+}
+$("#hqToggle").addEventListener("change", e => setHQ(e.target.checked, true));
+$("#hqTogglePro").addEventListener("change", e => setHQ(e.target.checked, true));
 $("#menuClose").addEventListener("click", () => $("#menuOverlay").classList.remove("show"));
 $("#menuOverlay").addEventListener("click", e => {
   if (e.target === e.currentTarget) $("#menuOverlay").classList.remove("show");
@@ -1345,31 +2104,49 @@ $("#menuOverlay").addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") $("#menuOverlay").classList.remove("show");
 });
-/* Installieren: Browser meldet sich, wenn die App installierbar ist */
+/* Installieren: Button ist immer sichtbar (oben + im Menü).
+   Bietet der Browser einen Installationsdialog an
+   (beforeinstallprompt), öffnet der Button ihn direkt. Sonst
+   zeigt er die Anleitung fürs Chrome-Menü bzw. Safari. */
 let installPrompt = null;
+function markInstalled(text){
+  $("#installBtn").textContent = "✓";
+  $("#installBtn").title = "Als App installiert";
+  $("#menuInstallBtn").textContent = "✓ Als App installiert";
+  $("#installHint").innerHTML = "<strong>Als App installiert ✓</strong> " + text;
+}
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   installPrompt = e;
-  $("#installBtn").hidden = false;
-  $("#menuInstallBtn").hidden = false;
+  $("#menuInstallBtn").textContent = "📲 Jetzt installieren";
+  $("#installHint").innerHTML = "<strong>Als App installieren:</strong> " +
+    "Tippe auf „Jetzt installieren“ – der Browser zeigt dann seinen Installationsdialog. " +
+    "Danach startet die Ukulele-App wie eine echte App im Vollbild und geht auch offline.";
 });
 async function runInstall(){
-  if (!installPrompt){ $("#menuOverlay").classList.add("show"); return; }
+  if (!installPrompt){
+    /* Kein Dialog vom Browser: Anleitung im Menü zeigen */
+    $("#menuOverlay").classList.add("show");
+    $("#installHint").scrollIntoView({ block:"nearest" });
+    return;
+  }
   installPrompt['prompt']();  /* Browser-Installationsdialog */
-  try{ await installPrompt.userChoice; }catch(e){}
+  let outcome = "";
+  try{ outcome = (await installPrompt.userChoice).outcome; }catch(e){}
   installPrompt = null;
-  $("#installBtn").hidden = true;
-  $("#menuInstallBtn").hidden = true;
+  if (outcome === "accepted")
+    markInstalled("Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.");
+  else
+    $("#menuInstallBtn").textContent = "📲 App installieren";
 }
 $("#installBtn").addEventListener("click", runInstall);
 $("#menuInstallBtn").addEventListener("click", runInstall);
 window.addEventListener("appinstalled", () => {
-  $("#installBtn").hidden = true;
-  $("#menuInstallBtn").hidden = true;
-  $("#installHint").innerHTML = "<strong>Als App installiert ✓</strong> Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.";
+  installPrompt = null;
+  markInstalled("Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.");
 });
 if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches){
-  $("#installHint").innerHTML = "<strong>Als App installiert ✓</strong> Du nutzt die Ukulele-App gerade im Vollbild.";
+  markInstalled("Du nutzt die Ukulele-App gerade im Vollbild.");
 }
 /* ---------- Neu laden: Cache/Service Worker umgehen ----------
    Holt die frischeste Version vom Server: erst Update-Prüfung, dann
@@ -1420,25 +2197,24 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjMgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXYzIjsKY29uc3QgRklMRVMgPSBbIi4uLyIsICIuLi9pbmRleC5odG1sIiwgIm1hbmlmZXN0LndlYm1hbmlmZXN0IiwgImljb24tMTkyLnBuZyIsICJpY29uLTUxMi5wbmciXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oKGMpID0+IGMuYWRkQWxsKEZJTEVTKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICAgICAuY2F0Y2goKCkgPT4ge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+IFByb21pc2UuYWxsKGtleXMuZmlsdGVyKChrKSA9PiBrICE9PSBDQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKQogICk7Cn0pOwoKLyogRXJzdCBDYWNoZSAob2ZmbGluZSBzb2ZvcnQgZGEpLCBpbSBIaW50ZXJncnVuZCBmcmlzY2hlIFZlcnNpb24gbGFkZW4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIChlKSA9PiB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogU2VpdGVuYXVmcnVmOiBlcnN0IGZyaXNjaCB2b20gTmV0eiAobmV1ZSBWZXJzaW9uIGtvbW10IHNvZm9ydCBhbiksCiAgICAgb2ZmbGluZSBhdXMgZGVtIENhY2hlICovCiAgaWYgKGUucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChlLnJlcXVlc3QpCiAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQoIi4uL2luZGV4Lmh0bWwiLCBjb3B5KSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KSkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjQgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY0IjsKY29uc3QgRklMRVMgPSBbIi4uLyIsICIuLi9pbmRleC5odG1sIiwgIm1hbmlmZXN0LndlYm1hbmlmZXN0IiwgImljb24tMTkyLnBuZyIsICJpY29uLTUxMi5wbmciXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oKGMpID0+IGMuYWRkQWxsKEZJTEVTKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICAgICAuY2F0Y2goKCkgPT4ge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+IFByb21pc2UuYWxsKGtleXMuZmlsdGVyKChrKSA9PiBrICE9PSBDQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKQogICk7Cn0pOwoKLyogRXJzdCBDYWNoZSAob2ZmbGluZSBzb2ZvcnQgZGEpLCBpbSBIaW50ZXJncnVuZCBmcmlzY2hlIFZlcnNpb24gbGFkZW4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIChlKSA9PiB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogU2VpdGVuYXVmcnVmOiBlcnN0IGZyaXNjaCB2b20gTmV0eiAobmV1ZSBWZXJzaW9uIGtvbW10IHNvZm9ydCBhbiksCiAgICAgb2ZmbGluZSBhdXMgZGVtIENhY2hlICovCiAgaWYgKGUucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChlLnJlcXVlc3QpCiAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQoIi4uL2luZGV4Lmh0bWwiLCBjb3B5KSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KSkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
 $$("[data-version]").forEach(el => { el.textContent = APP_VERSION; });
 applyMode(settings.mode);
-$("#hqToggle").checked = !!settings.hq;
+setHQ(!!settings.hq, false);
 $("#wakeToggle").checked = !!settings.wake;
-$("#volume").value = settings.volume;
+$("#wakeTogglePro").checked = !!settings.wake;
+setVolume(settings.volume);
 $("#bpm").value = settings.bpm;
 $("#bpmVal").textContent = settings.bpm;
 $("#scrollSpeed").value = settings.scrollSpeed;
-$("#songBpm").value = settings.songBpm;
-$("#songBpmVal").textContent = settings.songBpm + " BPM";
-$("#songPattern").value = settings.songPattern;
+applySongDefaults();
 renderStage();
 renderStrumStrip(-1);
 renderSong();
-showTab(["stimmen","akkorde","trainer","lieder"].includes(settings.tab) ? settings.tab : "stimmen");
+showTab(["stimmen","akkorde","trainer","lieder","archiv"].includes(settings.tab) ? settings.tab : "stimmen");
 if (settings.wake) applyWakeLock();
 </script>
 </body>
