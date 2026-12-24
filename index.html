@@ -15,15 +15,15 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v9 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v11 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
-    --ink:#f3ece2; --muted:#b3a392; --line:#332b24;
-    --wood:#e0a458; --wood-dark:#f0c07a; --accent:#e8a34c; --accent-ink:#201305;
-    --accent-soft:#3a2a18;
+    --ink:#f3ece2; --muted:#b3a392; --line:#382b2e;
+    --wood:#c65d72; --wood-dark:#eda9b6; --accent:#9c2340; --accent-ink:#fff3e8;
+    --accent-soft:#3d1620;
     --green:#7ed491; --green-soft:#1e3324; --red:#f0937f; --amber:#eec25e;
-    --chord:#f0b264; --shadow:0 6px 20px rgba(0,0,0,.35);
+    --chord:#e98a9c; --shadow:0 6px 20px rgba(0,0,0,.35);
     --radius:16px;
   }
   *{box-sizing:border-box}
@@ -36,7 +36,7 @@
   }
   h1,h2,h3{margin:0; font-weight:750; letter-spacing:-.01em}
   button{font:inherit; cursor:pointer; color:inherit}
-  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--wood); outline-offset:2px}
   /* Simple = nur das Nötigste, Pro zeigt zusätzlich Tipps & Legenden */
   body[data-mode="simple"] .pro-only{display:none !important}
 
@@ -84,12 +84,12 @@
     background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:4px}
   .tab{
     min-height:46px; border:none; border-radius:10px; background:transparent; color:var(--muted);
-    font-weight:700; font-size:.98rem; display:flex; align-items:center; justify-content:center; gap:7px;
+    font-weight:700; font-size:.92rem; display:flex; align-items:center; justify-content:center; gap:7px;
     padding:8px 4px;
   }
   .tab[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
   .tab{white-space:nowrap; flex-wrap:nowrap}
-  @media (max-width:520px){ .tab{font-size:.72rem; gap:2px; padding:8px 1px} .tab-ico{display:none} .brand .tuning{display:none} }
+  @media (max-width:520px){ .tab{font-size:.7rem; gap:2px; padding:8px 1px} .tab-ico{display:none} .brand .tuning{display:none} }
 
   main{max-width:1080px; margin:0 auto; padding:18px 16px 44px}
   .panel{display:none}
@@ -285,11 +285,26 @@
   .popup-actions{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
   .sheet{
     background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:22px;
-    padding:22px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto;
+    padding:0 22px 22px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto;
     box-shadow:0 24px 60px rgba(0,0,0,.5);
     padding-bottom:max(22px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
   .sheet h3{font-size:1.3rem; display:flex; align-items:center; gap:10px}
+  /* Kopfzeile des Menüs bleibt beim Scrollen oben stehen,
+     damit das große ✕ jederzeit zum Schließen erreichbar ist */
+  .sheet-head{
+    position:sticky; top:0; z-index:2;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:0 -22px 14px; padding:16px 18px 12px 22px;
+    background:var(--card); border-radius:22px 22px 0 0;
+  }
+  .sheet-close{
+    flex:none; width:52px; height:52px; border-radius:14px;
+    border:1px solid var(--line); background:var(--card2); color:var(--ink);
+    font-size:1.55rem; font-weight:800; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sheet-close:active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
   .sheet .sheet-sub{color:var(--muted); line-height:1.55; margin:10px 0 0}
   .sheet .sheet-sub strong{color:var(--ink)}
   .sheet-row{display:flex; align-items:center; justify-content:space-between; gap:14px;
@@ -377,7 +392,7 @@
   .pa-lyric .seg-chord{font-size:1.15rem; min-height:36px; display:inline-block}
   .pa-lyric .seg.active .seg-chord{background:var(--accent); color:var(--accent-ink);
     border-radius:8px; padding:2px 8px 0}
-  .pa-lyric .seg.active .seg-text{background:rgba(232,163,76,.22); border-radius:6px;
+  .pa-lyric .seg.active .seg-text{background:rgba(190,60,85,.22); border-radius:6px;
     box-shadow:inset 0 -3px 0 var(--accent)}
   .pa-lyric-next{color:var(--muted); font-size:1.05rem; line-height:1.45; margin-top:8px;
     border-top:1px dashed var(--line); padding-top:8px}
@@ -400,6 +415,13 @@
     .pa-now .diagram{width:min(38vw,150px)}
     .pa-next .diagram{width:min(26vw,100px)}
     .pa-lyric{padding:10px 12px 8px}
+    .pa-title{font-size:1.1rem}
+    .pa-now-name{font-size:2.5rem}
+    .pa-next-name{font-size:1.7rem}
+    .pa-lyric .seg-text{font-size:1.15rem}
+    .pa-lyric .seg-chord{font-size:1.02rem; min-height:32px}
+    .pa-status{font-size:1rem}
+    .song-group-label{font-size:.92rem}
     .pa-controls .btn{min-height:50px; padding:9px 13px}
     .pa-main-btn{flex:1 1 120px; min-width:0}
     .pa-controls #songPlayBtn{flex:1 1 100%}
@@ -472,8 +494,8 @@
   .fb-cell.open.selected .fb-dot{background:transparent; color:var(--wood-dark);
     box-shadow:inset 0 0 0 2.5px var(--wood); font-size:1rem}
   .fb-cell.muted-cell{opacity:.38}
-  .fb-cell.ring .fb-dot{box-shadow:0 0 0 4px rgba(232,163,76,.45)}
-  .fb-cell:active{background:rgba(232,163,76,.16)}
+  .fb-cell.ring .fb-dot{box-shadow:0 0 0 4px rgba(190,60,85,.45)}
+  .fb-cell:active{background:rgba(190,60,85,.16)}
   .strum-zone{
     margin-top:10px; background:var(--card2); border:1px solid var(--line); border-radius:14px;
     padding:8px 12px; touch-action:none; user-select:none; -webkit-user-select:none;
@@ -489,7 +511,7 @@
   .strum-row[data-string="3"] .sr-line{height:2px}
   .strum-row.muted{opacity:.42}
   .strum-row.muted .sr-line{background:repeating-linear-gradient(90deg,#8a7a68 0 7px,transparent 7px 13px)}
-  .strum-row.ring{background:rgba(232,163,76,.18)}
+  .strum-row.ring{background:rgba(190,60,85,.18)}
   .strum-row.ring .sr-line{background:var(--accent); opacity:1}
   .free-controls{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center}
   .free-controls .btn{min-height:48px; padding:9px 17px}
@@ -505,18 +527,23 @@
      Simple zeigt nur das Wesentliche und passt auf einen Bildschirm;
      der Liedtext scrollt im eigenen Fenster, nicht die ganze Seite. */
   @media (max-width:640px){
+    html{font-size:15px}
+    body{font-size:.95rem; line-height:1.45}
+    .brand{font-size:.92rem}
+    .btn{min-height:44px; padding:8px 16px; font-size:.95rem}
+    .hint{font-size:.85rem; line-height:1.45}
     .topbar-inner{padding:6px 10px 8px}
     .meta-row{min-height:38px}
     .icon-btn{width:38px; height:38px}
-    .segmented button{padding:5px 12px; min-height:32px}
+    .segmented button{padding:5px 12px; min-height:32px; font-size:.84rem}
     .tabs{margin-top:6px; padding:3px}
     .tab{min-height:42px}
-    main{padding:10px 10px 18px}
-    .card{padding:14px}
-    .lead{font-size:.95rem; margin-bottom:10px}
+    main{padding:8px 8px 16px}
+    .card{padding:12px}
+    .lead{font-size:.9rem; line-height:1.45; margin-bottom:10px}
     body[data-mode="simple"] .lead{display:none}
     body[data-mode="simple"] footer{display:none}
-    .section-title{font-size:1.15rem; margin:14px 0 4px}
+    .section-title{font-size:1.08rem; margin:14px 0 4px}
     .section-sub{margin-bottom:10px}
     /* Stimmen */
     .note-name{font-size:3.4rem}
@@ -551,14 +578,14 @@
     .start-btn{min-height:54px}
     /* Lieder: Bedienelemente kompakt, Textfenster fuellt den Rest */
     .song-list{margin-bottom:10px; gap:7px}
-    .chip{min-height:42px; padding:7px 13px}
+    .chip{min-height:42px; padding:7px 13px; font-size:.92rem}
     .song-controls{gap:8px 14px; margin-bottom:8px}
     .song-play-status{margin:0 0 6px}
     .song-box{max-height:calc(100dvh - 430px); min-height:180px; padding:14px 14px 20px}
     body[data-mode="simple"] .song-box{max-height:calc(100dvh - 352px)}
     .song-box h2{font-size:1.4rem}
     .song-meta{margin-bottom:12px}
-    .seg .seg-text{font-size:1.12rem}
+    .seg .seg-text{font-size:1.04rem}
     /* Frei: Griffbrett + Strum-Zone ohne Scrollen */
     .free-chord-name{font-size:1.9rem}
     .free-head{margin-bottom:7px}
@@ -584,7 +611,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v9">v9</span></div>
+        <span class="version-pill" data-version title="Version v11">v11</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -947,7 +974,7 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v9</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v11</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Weihnachtslieder sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
@@ -958,7 +985,10 @@
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v9</span></h3>
+    <div class="sheet-head">
+      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v11</span></h3>
+      <button class="sheet-close" id="menuCloseTop" type="button" aria-label="Menü schließen" title="Menü schließen">✕</button>
+    </div>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
       Tippe auf „App installieren“. Falls der Browser keinen Installationsdialog anbietet:
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
@@ -1034,7 +1064,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v9";
+const APP_VERSION = "v11";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -1477,7 +1507,7 @@ function chordDiagram(name, size){
     s += '<circle cx="' + sx(i) + '" cy="' + cy + '" r="' + r + '" fill="var(--accent)"/>';
     if (fingers[i] > 0){
       s += '<text x="' + sx(i) + '" y="' + (cy + r * 0.38) + '" font-size="' + (r * 1.05) +
-           '" font-weight="800" fill="#201305" text-anchor="middle">' + fingers[i] + '</text>';
+           '" font-weight="800" fill="var(--accent-ink)" text-anchor="middle">' + fingers[i] + '</text>';
     }
   }
   return s + "</svg>";
@@ -4047,7 +4077,9 @@ function setHQ(on, demo){
 }
 $("#hqToggle").addEventListener("change", e => setHQ(e.target.checked, true));
 $("#hqTogglePro").addEventListener("change", e => setHQ(e.target.checked, true));
-$("#menuClose").addEventListener("click", () => $("#menuOverlay").classList.remove("show"));
+function closeMenu(){ $("#menuOverlay").classList.remove("show"); }
+$("#menuClose").addEventListener("click", closeMenu);
+$("#menuCloseTop").addEventListener("click", closeMenu);
 $("#menuOverlay").addEventListener("click", e => {
   if (e.target === e.currentTarget) $("#menuOverlay").classList.remove("show");
 });
@@ -4251,7 +4283,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjkgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY5IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTAiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
