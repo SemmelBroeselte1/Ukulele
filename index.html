@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v13 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v14 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -526,6 +526,49 @@
   .pro-vol input{min-height:40px}
   body[data-mode="simple"] .pro-bar{display:none !important}
 
+  /* ---------- 👆 Fingerpicking: Spielart-Umschalter + Tab (G–C–E–A) ---------- */
+  .style-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 4px}
+  .style-row .cg-label{font-weight:750}
+  .style-row select{min-height:46px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); font-weight:700; padding:8px 10px; max-width:100%}
+  .style-row .segmented button{min-height:42px; padding:8px 16px}
+  .finger-chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:8px}
+  .finger-chips .chip{min-height:42px; padding:7px 14px; font-size:.92rem}
+  .tab-wrap{margin-top:12px}
+  .tab-wrap[hidden]{display:none}
+  .tab-head{display:flex; flex-wrap:wrap; gap:2px 12px; align-items:baseline; justify-content:space-between; margin-bottom:6px}
+  .tab-title{font-weight:800; color:var(--wood-dark)}
+  .tab-legend{color:var(--muted); font-size:.85rem; font-weight:650}
+  .tab-grid{display:grid; gap:3px}
+  .tab-cell{
+    min-height:30px; border-radius:8px; border:1px solid var(--line); background:var(--card2);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:1rem; color:var(--muted); line-height:1;
+  }
+  .tab-cell.row-label{background:none; border-color:transparent; color:var(--ink);
+    font-size:1.05rem; justify-content:flex-end; padding-right:4px}
+  .tab-cell.col-next{border-color:var(--wood); color:var(--ink)}
+  .tab-cell.col-current{background:var(--accent-soft); border-color:var(--accent); color:var(--ink)}
+  .tab-cell.note-current{background:var(--accent); border-color:var(--accent);
+    color:var(--accent-ink); font-size:1.22rem; box-shadow:0 3px 12px rgba(0,0,0,.4)}
+  .tab-cell.note-next{border:2px solid var(--wood); color:var(--chord)}
+  .tab-cell.done{opacity:.42}
+  .pick-hint{font-weight:800; font-size:1.05rem; line-height:1.4; text-align:center;
+    margin-top:9px; color:var(--wood-dark); min-height:1.45em}
+  .pick-hint b{color:var(--ink)}
+  /* Im Fingerpicking-Modus ist die Tab die Hauptanzeige:
+     Griffbilder etwas kleiner, damit Tab + Text aufs Handy passen. */
+  body[data-playstyle="finger"] .pa-now .diagram{width:min(31vw,132px)}
+  body[data-playstyle="finger"] .pa-next .diagram{width:min(22vw,92px)}
+  @media (max-width:640px){
+    .style-row{gap:6px 8px; margin-top:9px}
+    .style-row .segmented button{padding:7px 12px; font-size:.88rem}
+    .tab-cell{min-height:27px; font-size:.95rem; border-radius:7px}
+    .tab-cell.note-current{font-size:1.12rem}
+    .pick-hint{font-size:.98rem; margin-top:7px}
+    .finger-chips .chip{min-height:40px; padding:6px 12px; font-size:.88rem}
+  }
+
   /* ---------- Frei spielen: Griffbrett + Strum-Zone ---------- */
   .free-head{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-bottom:10px}
   .free-chord{display:flex; align-items:baseline; gap:10px; min-width:0}
@@ -697,7 +740,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v13">v13</span></div>
+        <span class="version-pill" data-version title="Version v14">v14</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -855,7 +898,10 @@
 
   <!-- ================= TRAINER ================= -->
   <section class="panel" id="panel-trainer" role="tabpanel">
-    <p class="lead"><strong>Akkordwechsel im Takt üben.</strong> Zwei Akkorde wählen, Tempo einstellen, starten – nach vier Vorzähl-Schlägen wechselt der Akkord jeden Takt. Rechts siehst du schon, welcher als Nächstes kommt.</p>
+    <p class="lead"><strong>Akkordwechsel im Takt üben</strong> – gestrummt oder als 👆 <strong>Fingerpicking</strong>
+      (Saiten einzeln zupfen, wie bei „Hallelujah“ oder „House of the Rising Sun“).
+      Zwei Akkorde wählen, Tempo einstellen, starten – nach vier Vorzähl-Schlägen wechselt der Akkord jeden Takt.
+      Rechts siehst du schon, welcher als Nächstes kommt.</p>
     <div class="card">
       <div class="trainer-controls">
         <div class="field"><label for="chordA">Erster Akkord</label><select id="chordA"></select></div>
@@ -868,9 +914,20 @@
           </div>
         </div>
       </div>
-      <div class="field pro-only" style="margin-top:16px">
+      <div class="style-row">
+        <span class="cg-label">Spielart</span>
+        <div class="segmented" role="group" aria-label="Spielart Strumming oder Fingerpicking">
+          <button type="button" data-style-btn="strum" aria-pressed="true">🎸 Strumming</button>
+          <button type="button" data-style-btn="finger" aria-pressed="false">👆 Fingerpicking</button>
+        </div>
+      </div>
+      <div class="field pro-only" id="strumPatternField" style="margin-top:10px">
         <label>Strumming-Muster</label>
         <div class="pattern-chips" id="patternChips"></div>
+      </div>
+      <div class="field" id="fingerPatternField" style="margin-top:4px" hidden>
+        <label>Zupf-Muster (Achtel, pro Takt)</label>
+        <div class="finger-chips" id="fingerPatternChips"></div>
       </div>
       <div class="countin" id="countIn" aria-live="polite"></div>
       <div class="stage">
@@ -890,23 +947,33 @@
         <span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span>
       </div>
       <div class="strum-strip" id="strumStrip"></div>
-      <p class="hint" style="text-align:center; margin-top:10px">↓ Abschlag (vom Kinn weg über die Saiten) · ↑ Aufschlag · – Pause, Hand schwingt weiter</p>
+      <div class="tab-wrap" id="trainerTabWrap" hidden>
+        <div class="tab-head">
+          <span class="tab-title">👆 Tab · Saiten einzeln zupfen</span>
+          <span class="tab-legend">Zahl = Bund · Daumen: G+C · Zeige: E · Mittel: A</span>
+        </div>
+        <div id="trainerTab"></div>
+        <div class="pick-hint" id="trainerPickHint" aria-live="polite"></div>
+      </div>
+      <p class="hint" id="trainerStyleHint" style="text-align:center; margin-top:10px">↓ Abschlag (vom Kinn weg über die Saiten) · ↑ Aufschlag · – Pause, Hand schwingt weiter</p>
       <div class="trainer-actions">
         <button class="btn start-btn" id="trainerBtn">▶ Start</button>
         <label class="wake"><span>👂 Lauschen</span>
-          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft den Griff"><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft Griff bzw. einzelne Saite"><span class="track"></span></span>
         </label>
         <label class="wake"><span>⏸ Warten</span>
-          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: nächster Akkord erst, wenn der Griff OK war"><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: weiter erst, wenn Griff bzw. Saite OK war"><span class="track"></span></span>
         </label>
-        <label class="wake pro-only"><span>Akkord mitspielen</span>
+        <label class="wake pro-only"><span id="playAlongLabel">Akkord mitspielen</span>
           <span class="switch"><input type="checkbox" id="playAlong"><span class="track"></span></span>
         </label>
       </div>
       <div class="listen-status" id="listenStatus" aria-live="polite" hidden></div>
-      <p class="hint" style="text-align:center; margin:10px 0 0">👂 <strong>Lauschen:</strong> Das Mikrofon hört zu und sagt, ob dein Griff OK war.
-        ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App): Der nächste Akkord kommt erst, wenn der Griff OK war – ohne Takt, in deinem Tempo.
-        Kräftig strummen und das Handy nah an die Ukulele legen.</p>
+      <p class="hint" style="text-align:center; margin:10px 0 0">👂 <strong>Lauschen:</strong> Das Mikrofon hört zu und sagt, ob dein Griff OK war –
+        beim Fingerpicking prüft es jede einzelne Saite.
+        ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App): Weiter geht es erst, wenn es OK war –
+        beim Strumming der nächste Akkord, beim Zupfen die nächste Saite. Ohne Takt, in deinem Tempo.
+        Kräftig spielen und das Handy nah an die Ukulele legen.</p>
     </div>
   </section>
 
@@ -914,7 +981,8 @@
   <section class="panel" id="panel-lieder" role="tabpanel">
     <p class="lead"><strong>Mitspielen:</strong> Der Griff, den du jetzt spielen musst, steht groß da,
       der nächste kleiner daneben – und der Text darunter, mit markiertem Akkordwechsel.
-      Weihnachtslieder mit Text, dazu Bryan Adams Top 5 nur als Akkordfolgen ohne Text.</p>
+      🎸 Strumming oder 👆 <strong>Fingerpicking</strong> (Saiten einzeln, Tab zeigt die aktuelle Saite).
+      Weihnachtslieder mit Text, gemeinfreie Fingerpicking-Beispiele und Bryan Adams Top 5 nur als Akkordfolgen ohne Text.</p>
     <div class="song-picker" id="songPicker">
       <button type="button" class="song-pill" id="songPill"
         aria-haspopup="listbox" aria-expanded="false" aria-controls="songMenu"
@@ -939,6 +1007,14 @@
         <span class="pa-meta" id="paMeta"></span>
       </div>
       <div class="pa-progress" aria-hidden="true"><div class="pa-progress-fill" id="paProgressFill"></div></div>
+      <div class="style-row" style="margin:0 0 8px">
+        <span class="cg-label">Spielart</span>
+        <div class="segmented" role="group" aria-label="Spielart Strumming oder Fingerpicking">
+          <button type="button" data-style-btn="strum" aria-pressed="true">🎸 Strumming</button>
+          <button type="button" data-style-btn="finger" aria-pressed="false">👆 Fingerpicking</button>
+        </div>
+        <select id="fingerPatternSong" aria-label="Zupf-Muster" hidden></select>
+      </div>
       <div class="pa-strip" id="paStrip" aria-label="Alle Griffe im Lied – die Leiste scrollt mit, aktueller und nächster Griff sind markiert"></div>
       <div class="pa-stage">
         <div class="pa-now">
@@ -954,6 +1030,14 @@
           <div id="paNextDiagram"></div>
           <div class="pa-sub" id="paNextSub"></div>
         </div>
+      </div>
+      <div class="tab-wrap" id="paTabWrap" hidden>
+        <div class="tab-head">
+          <span class="tab-title">👆 Tab · aktuelle Saite ist markiert</span>
+          <span class="tab-legend">Zahl = Bund · Daumen: G+C · Zeige: E · Mittel: A</span>
+        </div>
+        <div id="paTab"></div>
+        <div class="pick-hint" id="paPickHint" aria-live="polite"></div>
       </div>
       <div class="pa-beats beat-dots" id="paBeatDots" aria-hidden="true"></div>
       <div class="pa-lyric">
@@ -985,12 +1069,12 @@
       </div>
       <div class="control-group">
         <label class="wake"><span>👂 Lauschen</span>
-          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft den Griff"><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft Griff bzw. einzelne Saite"><span class="track"></span></span>
         </label>
       </div>
       <div class="control-group">
         <label class="wake"><span>⏸ Warten</span>
-          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: nächster Akkord erst, wenn der Griff OK war"><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: weiter erst, wenn Griff bzw. Saite OK war"><span class="track"></span></span>
         </label>
       </div>
       <div class="control-group pro-only">
@@ -1022,8 +1106,11 @@
     <p class="hint" style="margin:0 0 10px">▶ <strong>Mitspielen</strong> und ▶ <strong>Vorspielen</strong> laufen im eingestellten Tempo durch alle Griffe.
       Die Griffe-Leiste oben und der Text scrollen bei beiden automatisch mit – aktueller und nächster Griff bleiben sichtbar,
       Antippen eines Griffs springt dorthin (◀ ▶ blättert auch ohne Start, ▶ startet dann ab dort).
-      👂 <strong>Lauschen</strong> prüft jeden Griff per Mikrofon, ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App)
-      lässt den nächsten Griff erst nach ✓ OK kommen. Kräftig strummen, Handy nah an die Ukulele.<br>
+      👂 <strong>Lauschen</strong> prüft jeden Griff per Mikrofon – beim 👆 <strong>Fingerpicking</strong> jede einzelne Saite
+      (die Tab zeigt G–C–E–A, die aktuelle Saite ist markiert, Zahl = Bund).
+      ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App) lässt es erst nach ✓ OK weitergehen:
+      nächster Griff bzw. nächste Saite. Tempo oben einstellen, kräftig spielen, Handy nah an die Ukulele.<br>
+      🎼 Fingerpicking-Beispiele sind gemeinfreie Traditionals als Akkordfolge zum Zupfen.
       Bryan Adams: nur generische, vereinfachte Akkordfolgen als Übung – <strong>ohne Text und ohne Melodie</strong>.</p>
     <div class="song-box" id="songBox"></div>
     <h3 class="pro-only" style="margin-top:20px; font-size:1.2rem">Akkorde in diesem Lied</h3>
@@ -1078,8 +1165,8 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v13</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
-  Weihnachtslieder sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
+  Ukulele <strong data-version>v14</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Weihnachtslieder und die Fingerpicking-Beispiele (House of the Rising Sun, Amazing Grace, Scarborough Fair, Greensleeves) sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
   (Flight Fireball Tenor, aufgenommen von Mateusz Dąbrowski),
@@ -1090,7 +1177,7 @@
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v13</span></h3>
+      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v14</span></h3>
       <button class="sheet-close" id="menuCloseTop" type="button" aria-label="Menü schließen" title="Menü schließen">✕</button>
     </div>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
@@ -1140,13 +1227,25 @@
       Pro zeigt alle Optionen: ✨ HQ-Klang, Lautstärke und Bildschirm-wach eingeklappt
       in einer schmalen Zeile oben (antippen zum Aufklappen, damit sie keinen Platz wegnehmen),
       dazu alle Akkorde, Strumming-Muster, Tempo, Transponieren, Auto-Scroll und Tipps.</p>
+    <p class="sheet-sub"><strong>👆 Fingerpicking</strong> (im Trainer und bei den Liedern):
+      Statt zu strummen werden die Saiten einzeln gezupft – so klingen z. B.
+      „Hallelujah“, „Somewhere Over the Rainbow“ oder „House of the Rising Sun“.
+      Spielart oben umschalten, Zupf-Muster wählen (Welle, Travis, Melodie oben, Treppe).
+      Die <strong>Tab</strong> zeigt die Saiten G–C–E–A, die Zahl ist der Bund des aktuellen Griffs,
+      die aktuelle Saite ist bordeaux markiert, die nächste mit hellem Rand.
+      Finger: Daumen für G- und C-Saite, Zeigefinger für E, Mittelfinger für A.
+      Tempo wie gewohnt über den Regler – zum Lernen lieber langsam starten.
+      Bei den Liedern gibt es gemeinfreie Beispiele zum Zupfen:
+      House of the Rising Sun, Amazing Grace, Scarborough Fair und Greensleeves.</p>
     <p class="sheet-sub"><strong>👂 Lauschen + ⏸ Warten</strong> (im Trainer und bei den Liedern):
       Das Mikrofon hört den gestrummten Akkord und sagt, ob der Griff OK war
-      („✓ OK“ oder „✗ gehört: … · gesucht: …“). Mit <strong>Warten</strong> – wie im
-      Band-Modus der Klavier-App – kommt der nächste Akkord erst, wenn der Griff OK war;
+      („✓ OK“ oder „✗ gehört: … · gesucht: …“). Beim Fingerpicking prüft es
+      jede einzelne Saite. Mit <strong>Warten</strong> – wie im
+      Band-Modus der Klavier-App – geht es erst weiter, wenn es OK war:
+      nächster Akkord bzw. nächste Saite;
       ohne Warten läuft der Trainer im Takt weiter bzw. das Lied nach einer Weile.
-      Kräftig strummen und das Handy nah an die Ukulele legen; in lauter Umgebung
-      kann die Erkennung unsicher sein („nicht klar erkannt“ heißt: einfach nochmal strummen).</p>
+      Kräftig spielen und das Handy nah an die Ukulele legen; in lauter Umgebung
+      kann die Erkennung unsicher sein („nicht klar erkannt“ heißt: einfach nochmal spielen).</p>
     <button class="btn secondary" id="menuClose">Schließen</button>
   </div>
 </div>
@@ -1168,7 +1267,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v13";
+const APP_VERSION = "v14";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -1196,7 +1295,9 @@ const settings = {
   songPattern: store.get("songPattern", "lagerfeuer"),
   listen: store.get("listen", false),   /* 👂 Lausch-Modus (Trainer + Lieder) */
   wait: store.get("wait", false),       /* ⏸ Warten wie Band in der Klavier-App */
-  playClick: store.get("playClick", true) /* 🔔 Takt-Klick beim Mitspielen */
+  playClick: store.get("playClick", true), /* 🔔 Takt-Klick beim Mitspielen */
+  playStyle: store.get("playStyle", "strum"),      /* strum | finger (👆 Fingerpicking) */
+  fingerPattern: store.get("fingerPattern", "welle") /* Zupf-Muster */
 };
 
 /* ---------- Saiten & Akkorddaten ----------
@@ -1971,6 +2072,11 @@ function showListenStatus(text, cls){
 function setListenTarget(chord, onVerdict){
   listenTarget = chord ? { chord:chord, onVerdict:onVerdict } : null;
 }
+/* 👆 Fingerpicking: Ziel ist eine einzelne Saite (Tonhöhe).
+   note = { string, fret, midi, label } aus fingerNotesFor(). */
+function setListenNoteTarget(note, onVerdict){
+  listenTarget = note ? { note:note, onVerdict:onVerdict } : null;
+}
 /* Ruhezustand: auf welchen Griff wird gerade gelauscht? */
 function refreshListenIdle(tab){
   if (!settings.listen) return;
@@ -1979,6 +2085,18 @@ function refreshListenIdle(tab){
   if (active === "trainer"){
     if (typeof trainer !== "undefined" && trainer.running) return;
     const now = $("#chordA").value;
+    if (typeof isFinger === "function" && isFinger()){
+      const note = fingerNotesFor(now, 4)[0];
+      setListenNoteTarget(note, result =>
+        showListenStatus(verdictNoteText(result, note), verdictClass(result)));
+      showListenStatus(micMode === "listen"
+        ? "👂 Ich lausche – greife " + displayChord(now) + " und zupfe die " +
+          note.label + ", oder tippe ▶ Start." +
+          (settings.wait ? " ⏸ Warten ist an: nächste Saite erst nach ✓ OK." : "")
+        : "👂 Lauschen an – ▶ Start antippen und Mikrofon erlauben." +
+          (settings.wait ? " ⏸ Warten ist an: nächste Saite erst nach ✓ OK." : ""), "wait");
+      return;
+    }
     setListenTarget(now, result =>
       showListenStatus(verdictText(result, now), verdictClass(result)));
     showListenStatus(micMode === "listen"
@@ -1994,13 +2112,27 @@ function refreshListenIdle(tab){
     const idx = (typeof practice !== "undefined")
       ? Math.min(practice.idx || 0, Math.max(0, steps.length - 1)) : 0;
     const first = steps.length ? steps[idx].chord : null;
+    const finger = typeof isFinger === "function" && isFinger();
     if (typeof setPaStatus === "function")
       setPaStatus(micMode === "listen"
-        ? "👂 Ich lausche – ▶ Mitspielen antippen oder einfach den Griff oben strummen." +
-          (settings.wait ? " ⏸ Warten ist an: nächster Griff erst nach ✓ OK." : "")
+        ? "👂 Ich lausche – ▶ Mitspielen antippen oder einfach " +
+          (finger ? "die markierte Saite oben zupfen." : "den Griff oben strummen.") +
+          (settings.wait ? (finger
+            ? " ⏸ Warten ist an: nächste Saite erst nach ✓ OK."
+            : " ⏸ Warten ist an: nächster Griff erst nach ✓ OK.") : "")
         : "👂 Lauschen an – ▶ Mitspielen antippen und Mikrofon erlauben." +
-          (settings.wait ? " ⏸ Warten ist an: nächster Griff erst nach ✓ OK." : ""), "wait");
-    if (first) setListenTarget(first, result => {
+          (settings.wait ? (finger
+            ? " ⏸ Warten ist an: nächste Saite erst nach ✓ OK."
+            : " ⏸ Warten ist an: nächster Griff erst nach ✓ OK.") : ""), "wait");
+    if (first && finger && typeof stepFingerNotes === "function"){
+      const note = stepFingerNotes(steps[idx])[0];
+      if (note) setListenNoteTarget(note, result => {
+        if (typeof practice !== "undefined" && practice.running) return;
+        if (typeof setPaStatus === "function")
+          setPaStatus(verdictNoteText(result, note) +
+            " – ▶ Mitspielen antippen für das ganze Lied.", verdictClass(result));
+      });
+    } else if (first) setListenTarget(first, result => {
       if (typeof practice !== "undefined" && practice.running) return;
       if (typeof setPaStatus === "function")
         setPaStatus(verdictText(result, first) +
@@ -2119,6 +2251,36 @@ function evaluateChroma(chroma, targetName){
 }
 /* === Akkord-Erkennung Ende === */
 
+/* === Einzelton-Erkennung (👆 Fingerpicking, reine Funktion) ===
+   Geprüft wird die Tonklasse der gesuchten Saite: Sie muss klar
+   vorne liegen. Die Quinte (Oberton) darf mitklingen, deshalb
+   reicht „stärkste Tonklasse + genug Anteil“ statt Alleinherrschaft.
+   Ehrlich wie beim Akkord: ok | wrong (gehörter Ton) | unclear. */
+function evaluateNoteChroma(chroma, midi){
+  const pc = ((midi % 12) + 12) % 12;
+  let bestPc = 0;
+  for (let i = 1; i < 12; i++) if (chroma[i] > chroma[bestPc]) bestPc = i;
+  const share = chroma[pc], best = chroma[bestPc];
+  const base = { heardPc:bestPc, share:share, maxPcShare:best };
+  if (share >= 0.30 && share >= best - 0.001)
+    return Object.assign(base, { verdict:"ok", heard:null });
+  if (share >= 0.42 && share >= best * 0.82)
+    return Object.assign(base, { verdict:"ok", heard:null });
+  if (bestPc !== pc && best >= 0.42 && share < 0.20)
+    return Object.assign(base, { verdict:"wrong",
+      heard:displayChord(ROOTS[bestPc]) });
+  return Object.assign(base, { verdict:"unclear", heard:null });
+}
+function verdictNoteText(result, note){
+  if (result.verdict === "ok")
+    return "✓ OK! " + note.label + " sauber gezupft.";
+  if (result.verdict === "wrong")
+    return "✗ Nicht ganz – gehört: " + (result.heard || "anderer Ton") +
+      " · gesucht: " + note.label + ". Nochmal!";
+  return "👂 Nicht klar erkannt – gesucht: " + note.label +
+    ". Saite einzeln und kräftig zupfen, Handy näher an die Ukulele.";
+}
+
 function startListenLoop(){
   stopListenLoop();
   listenCollect = null; listenNeedQuiet = false; listenPrevRms = 0;
@@ -2139,16 +2301,22 @@ function listenTick(){
   const prev = listenPrevRms;
   listenPrevRms = rms;
   if (now < listenIgnoreUntil) return;            /* App-Töne/Klicks ausblenden */
+  /* 👆 Einzelne Saite ist leiser als ein Strum und die nächste
+     kommt oft, während die vorige noch klingt: Schwellen niedriger. */
+  const noteTarget = !!(listenTarget && listenTarget.note);
   if (listenNeedQuiet){
-    /* Ausklingender Akkord darf nicht doppelt zählen: erst leise
+    /* Ausklingender Ton darf nicht doppelt zählen: erst leise
        werden oder ein deutlich neuer, lauterer Anschlag. */
     if (rms < 0.008) listenNeedQuiet = false;
+    else if (noteTarget && rms > 0.016 && rms > prev * 1.65) listenNeedQuiet = false;
     else if (rms > 0.03 && rms > prev * 2.2) listenNeedQuiet = false;
     else return;
   }
   if (!listenCollect){
     /* Neuer Anschlag: laut und deutlich lauter als eben */
-    if (rms > 0.02 && (prev < 0.013 || rms > prev * 1.7)){
+    const loud = noteTarget ? 0.012 : 0.02;
+    const quiet = noteTarget ? 0.008 : 0.013;
+    if (rms > loud && (prev < quiet || rms > prev * 1.7)){
       listenCollect = { start:now, peak:rms, chroma:new Array(12).fill(0), frames:0 };
       listenCollectFrame(rms);
     }
@@ -2157,8 +2325,11 @@ function listenTick(){
   listenCollect.peak = Math.max(listenCollect.peak, rms);
   listenCollectFrame(rms);
   const dur = now - listenCollect.start;
-  /* Strum ist durch (alle Saiten da) und klingt ab – oder Zeit um */
-  if ((dur >= 260 && rms < listenCollect.peak * 0.32) || dur >= 700)
+  /* Strum/Zupfen ist durch und klingt ab – oder Zeit um.
+     Einzelton früher werten, damit die nächste Saite drankommen kann. */
+  const minDur = noteTarget ? 220 : 260;
+  const maxDur = noteTarget ? 560 : 700;
+  if ((dur >= minDur && rms < listenCollect.peak * 0.32) || dur >= maxDur)
     finishListenCollect();
 }
 function listenCollectFrame(rms){
@@ -2177,18 +2348,169 @@ function finishListenCollect(){
   const total = collect.chroma.reduce((a, b) => a + b, 0);
   if (!(total > 0)) return;
   const chroma = collect.chroma.map(v => v / total);
-  const result = evaluateChroma(chroma, listenTarget.chord);
+  const result = listenTarget.note
+    ? evaluateNoteChroma(chroma, listenTarget.note.midi)
+    : evaluateChroma(chroma, listenTarget.chord);
   result.peakRms = collect.peak;
   /* Leises Einzelgeräusch (z. B. Metronom-Klick aus dem Lautsprecher):
-     still ignorieren statt „nicht klar erkannt“ zu melden. */
-  if (result.verdict === "unclear" && result.maxPcShare > 0.68 &&
-      collect.peak < 0.045) return;
+     still ignorieren statt „nicht klar erkannt“ zu melden.
+     Beim Fingerpicking ist der Einzelton das Ziel – dort zählt er. */
+  if (!listenTarget.note && result.verdict === "unclear" &&
+      result.maxPcShare > 0.68 && collect.peak < 0.045) return;
   if (result.verdict !== "unclear") playFeedback(result.verdict === "ok");
   else listenIgnoreUntil = performance.now() + 350;
   if (listenTarget.onVerdict) listenTarget.onVerdict(result);
 }
 
-/* ---------- Trainer: Akkordwechsel + Strumming ---------- */
+/* ---------- 👆 Fingerpicking: Saiten einzeln zupfen ----------
+   Statt Strumming wird ein Zupf-Muster gespielt: Achtel pro Takt,
+   die Tab zeigt die Saiten G–C–E–A (wie überall in der App),
+   die Zahl ist der Bund des aktuellen Griffs, die aktuelle Saite
+   ist bordeaux markiert, die nächste mit hellem Rand.
+   Muster als Saiten-Nummern: 0=G, 1=C, 2=E, 3=A.
+   seq8 = 4/4-Takt (8 Achtel), seq6 = 3/4- und 6/8-Takt (6 Achtel). */
+const FINGER_PATTERNS = {
+  welle:   { label:"Welle · C E A E G E A E",
+             seq8:[1,2,3,2,0,2,3,2], seq6:[1,2,3,2,3,2] },
+  travis:  { label:"Travis · G A C A G A E A",
+             seq8:[0,3,1,3,0,3,2,3], seq6:[0,3,1,3,2,3] },
+  oben:    { label:"Melodie oben · A E A G A E C E",
+             seq8:[3,2,3,0,3,2,1,2], seq6:[3,2,3,0,3,2] },
+  treppe:  { label:"Treppe · G C E A G C E A",
+             seq8:[0,1,2,3,0,1,2,3], seq6:[0,1,2,3,2,1] }
+};
+const OPEN_MIDI = [67, 60, 64, 69];          /* G4 C4 E4 A4 */
+const PICK_FINGERS = ["Daumen", "Daumen", "Zeige", "Mittel"];
+function isFinger(){ return settings.playStyle === "finger"; }
+function currentFingerPattern(){
+  return FINGER_PATTERNS[settings.fingerPattern] || FINGER_PATTERNS.welle;
+}
+function fingerSeq(beats){
+  const p = currentFingerPattern();
+  return (beats >= 4 ? p.seq8 : p.seq6).slice();
+}
+/* Die zu zupfenden Töne eines Griffs: Saite, Bund, Tonhöhe.
+   count < Musterlänge, wenn der Griff nur einen halben Takt gilt. */
+function fingerNotesFor(chord, beats, count){
+  const frets = chordFrets(chord) || [0,0,0,0];
+  const seq = fingerSeq(beats || 4);
+  const n = Math.max(1, Math.min(count || seq.length, seq.length));
+  return seq.slice(0, n).map((s, i) => {
+    const fret = frets[s], midi = OPEN_MIDI[s] + fret;
+    const tone = displayChord(NOTE_NAMES[midi % 12]) + (Math.floor(midi / 12) - 1);
+    return { string:s, fret:fret, midi:midi, tone:tone, idx:i,
+      finger:PICK_FINGERS[s],
+      label:STRINGS[s].note + "-Saite" +
+        (fret ? ", Bund " + fret : " leer") + " (" + tone + ")" };
+  });
+}
+function pickHintHtml(note, total, nextNote){
+  if (!note) return "";
+  return "Jetzt zupfen: <b>" + STRINGS[note.string].note + "-Saite</b> · " +
+    (note.fret ? "Bund " + note.fret : "leer") + " · Ton " + note.tone +
+    " · " + note.finger + " · Saite " + (note.idx + 1) + "/" + total +
+    (nextNote ? " → dann " + STRINGS[nextNote.string].note + "-Saite" : " · letzte Saite im Griff");
+}
+/* Tab zeichnen: Zeilen G–C–E–A, Spalten = Achtel im Takt.
+   activeIdx = aktuelle Saite (bordeaux), nächste mit hellem Rand. */
+function renderTab(elId, chord, beats, activeIdx, count){
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const notes = fingerNotesFor(chord, beats, count);
+  const frets = chordFrets(chord) || [0,0,0,0];
+  const cols = notes.length;
+  let html = '<div class="tab-grid" role="img" aria-label="Tab für ' +
+    displayChord(chord) + ': ' +
+    notes.map(nt => STRINGS[nt.string].note + nt.fret).join(" ") +
+    '" style="grid-template-columns:34px repeat(' + cols + ',1fr)">';
+  html += '<div class="tab-cell row-label" style="min-height:20px"></div>';
+  notes.forEach((nt, i) => {
+    html += '<div class="tab-cell' + (i === activeIdx ? " col-current" : "") +
+      '" style="min-height:20px;font-size:.8rem">' +
+      (i % 2 === 0 ? (i / 2 + 1) : "+") + "</div>";
+  });
+  for (let row = 0; row < 4; row++){
+    html += '<div class="tab-cell row-label">' + STRINGS[row].note + "</div>";
+    notes.forEach((nt, i) => {
+      const played = nt.string === row;
+      let cls = "tab-cell";
+      if (i < activeIdx) cls += " done";
+      if (i === activeIdx) cls += played ? " note-current" : " col-current";
+      if (i === activeIdx + 1) cls += played ? " note-next" : " col-next";
+      html += '<div class="' + cls + '">' + (played ? frets[row] : "–") + "</div>";
+    });
+  }
+  el.innerHTML = html + "</div>";
+}
+function syncPlayStyleUI(){
+  const finger = isFinger();
+  document.body.dataset.playstyle = finger ? "finger" : "strum";
+  $$("[data-style-btn]").forEach(b =>
+    b.setAttribute("aria-pressed", (b.dataset.styleBtn === settings.playStyle) ? "true" : "false"));
+  const spf = $("#strumPatternField"); if (spf) spf.hidden = finger;
+  const fpf = $("#fingerPatternField"); if (fpf) fpf.hidden = !finger;
+  const sel = $("#fingerPatternSong");
+  if (sel){ sel.hidden = !finger; sel.value = settings.fingerPattern; }
+  const ttw = $("#trainerTabWrap"); if (ttw) ttw.hidden = !finger;
+  const ptw = $("#paTabWrap"); if (ptw) ptw.hidden = !finger;
+  const strip = $("#strumStrip"); if (strip) strip.style.display = finger ? "none" : "";
+  const hint = $("#trainerStyleHint");
+  if (hint) hint.textContent = finger
+    ? "👆 Saiten einzeln zupfen: Die Tab zeigt G–C–E–A, die Zahl ist der Bund. Aktuelle Saite bordeaux, nächste mit hellem Rand."
+    : "↓ Abschlag (vom Kinn weg über die Saiten) · ↑ Aufschlag · – Pause, Hand schwingt weiter";
+  const pal = $("#playAlongLabel");
+  if (pal) pal.textContent = finger ? "Muster vorspielen" : "Akkord mitspielen";
+  $$("#fingerPatternChips .chip").forEach(c =>
+    c.setAttribute("aria-pressed", c.dataset.fingerPattern === settings.fingerPattern ? "true" : "false"));
+}
+function stopForStyleChange(){
+  if (typeof trainer !== "undefined" && trainer.running) stopTrainer();
+  if (typeof practice !== "undefined" && practice.running) stopSongPractice(false);
+  if (typeof songPlay !== "undefined" && songPlay.running) stopSongPlay(false);
+}
+function refreshAfterStyleChange(){
+  syncPlayStyleUI();
+  if (typeof renderStage === "function") renderStage();
+  if (typeof renderStrumStrip === "function") renderStrumStrip(-1);
+  if (typeof renderPlayAlongIdle === "function" &&
+      !(typeof practice !== "undefined" && practice.running) &&
+      !(typeof songPlay !== "undefined" && songPlay.running))
+    renderPlayAlongIdle(false);
+  if (settings.listen && typeof refreshListenIdle === "function")
+    refreshListenIdle();
+}
+function setPlayStyle(style, fromUser){
+  if (style !== "finger") style = "strum";
+  if (settings.playStyle === style){ syncPlayStyleUI(); return; }
+  stopForStyleChange();
+  settings.playStyle = style; store.set("playStyle", style);
+  refreshAfterStyleChange();
+  if (fromUser && typeof showToast === "function")
+    showToast(style === "finger"
+      ? "👆 Fingerpicking an – Tab zeigt die aktuelle Saite"
+      : "🎸 Strumming an");
+}
+function setFingerPattern(key){
+  if (!FINGER_PATTERNS[key] || settings.fingerPattern === key){
+    syncPlayStyleUI(); return;
+  }
+  stopForStyleChange();
+  settings.fingerPattern = key; store.set("fingerPattern", key);
+  refreshAfterStyleChange();
+}
+$("#fingerPatternChips").innerHTML = Object.keys(FINGER_PATTERNS).map(k =>
+  '<button class="chip" data-finger-pattern="' + k + '" aria-pressed="' +
+  (k === settings.fingerPattern) + '">' + FINGER_PATTERNS[k].label + "</button>").join("");
+$("#fingerPatternSong").innerHTML = Object.keys(FINGER_PATTERNS).map(k =>
+  '<option value="' + k + '"' + (k === settings.fingerPattern ? " selected" : "") +
+  ">👆 " + FINGER_PATTERNS[k].label + "</option>").join("");
+$$("[data-style-btn]").forEach(b =>
+  b.addEventListener("click", () => setPlayStyle(b.dataset.styleBtn, true)));
+$$("#fingerPatternChips .chip").forEach(chip =>
+  chip.addEventListener("click", () => setFingerPattern(chip.dataset.fingerPattern)));
+$("#fingerPatternSong").addEventListener("change", e => setFingerPattern(e.target.value));
+
+/* ---------- Trainer: Akkordwechsel + Strumming / Fingerpicking ---------- */
 const PATTERNS = {
   abschlag:   { label:"Nur Abschläge ↓ ↓ ↓ ↓", steps:["↓","↓","↓","↓"], perBeat:1,
                 counts:["1","2","3","4"] },
@@ -2201,7 +2523,7 @@ const PATTERNS = {
 };
 let trainer = { running:false, timer:null, step:0, bar:0, countIn:0, nextTime:0,
   waiting:false, advanceTimer:null, okCount:0, wrongCount:0, barCount:0,
-  barDone:false };
+  barDone:false, pickIdx:0 };
 
 function fillChordSelect(sel, value){
   sel.innerHTML = TRAINER_CHORDS.map(c =>
@@ -2233,12 +2555,23 @@ function renderStage(){
   $("#nextDiagram").innerHTML = chordDiagram(next, 96);
   const nowBox = document.querySelector(".stage .now");
   if (nowBox) nowBox.classList.remove("ok", "wrong");
+  if (isFinger()) renderTrainerTab(trainer.pickIdx || 0);
+}
+/* 👆 Tab zum aktuellen Trainer-Griff (4/4 = 8 Achtel) */
+function renderTrainerTab(activeIdx){
+  const chord = trainerNowChord();
+  const notes = fingerNotesFor(chord, 4);
+  const idx = Math.max(0, Math.min(activeIdx || 0, notes.length - 1));
+  trainer.pickIdx = idx;
+  renderTab("trainerTab", chord, 4, idx);
+  const hint = $("#trainerPickHint");
+  if (hint) hint.innerHTML = pickHintHtml(notes[idx], notes.length, notes[idx + 1]);
 }
 function renderBeatDots(beat){
   $$("#beatDots .beat-dot").forEach((d, i) => d.classList.toggle("on", i === beat));
 }
-$("#chordA").addEventListener("change", e => { settings.chordA = e.target.value; store.set("chordA", settings.chordA); trainer.bar = 0; renderStage(); refreshListenIdle("trainer"); });
-$("#chordB").addEventListener("change", e => { settings.chordB = e.target.value; store.set("chordB", settings.chordB); trainer.bar = 0; renderStage(); refreshListenIdle("trainer"); });
+$("#chordA").addEventListener("change", e => { settings.chordA = e.target.value; store.set("chordA", settings.chordA); trainer.bar = 0; trainer.pickIdx = 0; renderStage(); refreshListenIdle("trainer"); });
+$("#chordB").addEventListener("change", e => { settings.chordB = e.target.value; store.set("chordB", settings.chordB); trainer.bar = 0; trainer.pickIdx = 0; renderStage(); refreshListenIdle("trainer"); });
 $("#bpm").addEventListener("input", e => {
   settings.bpm = Number(e.target.value); store.set("bpm", settings.bpm);
   $("#bpmVal").textContent = settings.bpm;
@@ -2261,33 +2594,49 @@ function trainerTick(){
     trainer.nextTime += beatDur * 1000;
   } else {
     $("#countIn").textContent = "";
+    const finger = isFinger();
     const p = currentPattern();
-    const stepInBar = trainer.step % p.steps.length;
+    const stepsPerBar = finger ? fingerSeq(4).length : p.steps.length;
+    const perBeat = finger ? 2 : p.perBeat;
+    const stepInBar = trainer.step % stepsPerBar;
     if (stepInBar === 0 && trainer.step > 0){
       trainer.bar++;
-      if (settings.listen){
+      if (settings.listen && !finger){
         trainer.barCount++;
         if (trainer.barDone) trainer.okCount++;
       }
       trainer.barDone = false;
     }
-    if (stepInBar === 0){
-      renderStage();
-      if (settings.listen) setListenTarget(trainerNowChord(), trainerVerdict);
-    }
-    renderStrumStrip(stepInBar);
-    const beat = Math.floor(stepInBar / p.perBeat);
+    if (stepInBar === 0) renderStage();
+    const beat = Math.floor(stepInBar / perBeat);
     renderBeatDots(beat);
-    if (stepInBar % p.perBeat === 0) click(null, beat === 0);
-    if ($("#playAlong").checked){
-      const sym = p.steps[stepInBar];
-      const nowChord = trainer.bar % 2 === 0 ? $("#chordA").value : $("#chordB").value;
-      if (sym === "↓") playChord(nowChord, "strum");
-      if (sym === "↑") playChord(nowChord, "aufschlag");
-      if (sym === "–") playChuck(null, 0.7);   /* nur mit HQ-Samples hörbar */
+    if (stepInBar % perBeat === 0) click(null, beat === 0);
+    const nowChord = trainerNowChord();
+    if (finger){
+      /* 👆 Achtel für Achtel: Tab markiert die aktuelle Saite,
+         Lauschen prüft genau diese Saite, Vorspielen zupft sie. */
+      trainer.pickIdx = stepInBar;
+      renderTrainerTab(stepInBar);
+      const note = fingerNotesFor(nowChord, 4)[stepInBar];
+      if (settings.listen)
+        setListenNoteTarget(note, result => trainerNoteVerdict(result, note));
+      if ($("#playAlong").checked && note){
+        listenIgnoreUntil = Math.max(listenIgnoreUntil, performance.now() + 500);
+        pluck(stringFreq(note.string, note.fret), null, 0.95);
+      }
+    } else {
+      renderStrumStrip(stepInBar);
+      if (stepInBar === 0 && settings.listen)
+        setListenTarget(nowChord, trainerVerdict);
+      if ($("#playAlong").checked){
+        const sym = p.steps[stepInBar];
+        if (sym === "↓") playChord(nowChord, "strum");
+        if (sym === "↑") playChord(nowChord, "aufschlag");
+        if (sym === "–") playChuck(null, 0.7);   /* nur mit HQ-Samples hörbar */
+      }
     }
     trainer.step++;
-    trainer.nextTime += beatDur * 1000 / p.perBeat;
+    trainer.nextTime += beatDur * 1000 / perBeat;
   }
   const delay = Math.max(10, trainer.nextTime - performance.now());
   trainer.timer = setTimeout(trainerTick, delay);
@@ -2298,9 +2647,59 @@ function trainerScoreText(){
 function trainerPrompt(){
   const now = trainerNowChord();
   renderStage();
+  if (isFinger()){
+    /* ⏸ Warten beim Zupfen: Saite für Saite, erst nach ✓ OK weiter.
+       Nach der letzten Saite wechselt der Griff (A ↔ B). */
+    const notes = fingerNotesFor(now, 4);
+    const note = notes[trainer.pickIdx || 0];
+    renderTrainerTab(trainer.pickIdx || 0);
+    setListenNoteTarget(note, result => trainerNoteVerdict(result, note));
+    showListenStatus("⏸ " + displayChord(now) + " greifen und die " +
+      note.label + " zupfen – ich warte, bis sie OK ist." +
+      trainerScoreText(), "wait");
+    return;
+  }
   setListenTarget(now, trainerVerdict);
   showListenStatus("⏸ Spiele " + displayChord(now) + " – ich warte, bis der Griff OK ist." +
     trainerScoreText(), "wait");
+}
+/* Urteil zu einer einzelnen gezupften Saite im Trainer */
+function trainerNoteVerdict(result, note){
+  const nowBox = document.querySelector(".stage .now");
+  if (trainer.waiting){
+    if (result.verdict === "ok"){
+      trainer.okCount++;
+      if (nowBox){ nowBox.classList.remove("wrong"); nowBox.classList.add("ok"); }
+      showListenStatus(verdictNoteText(result, note) + " Weiter geht's …" +
+        trainerScoreText(), "ok");
+      setListenTarget(null);              /* bis zur nächsten Saite nichts werten */
+      trainer.advanceTimer = setTimeout(() => {
+        if (!trainer.running || !trainer.waiting) return;
+        trainer.pickIdx = (trainer.pickIdx || 0) + 1;
+        if (trainer.pickIdx >= fingerSeq(4).length){
+          trainer.pickIdx = 0;
+          trainer.bar++;                  /* Muster durch: nächster Griff */
+        }
+        trainerPrompt();
+      }, 650);
+    } else {
+      if (result.verdict === "wrong") trainer.wrongCount++;
+      if (nowBox){ nowBox.classList.remove("ok"); nowBox.classList.add("wrong"); }
+      showListenStatus(verdictNoteText(result, note) + trainerScoreText(),
+        verdictClass(result));
+    }
+    return;
+  }
+  if (!trainer.running) return;
+  /* Lauschen ohne Warten: Takt läuft weiter, Urteil nur anzeigen/zählen */
+  if (result.verdict === "ok") trainer.okCount++;
+  else if (result.verdict === "wrong") trainer.wrongCount++;
+  if (nowBox){
+    nowBox.classList.toggle("ok", result.verdict === "ok");
+    nowBox.classList.toggle("wrong", result.verdict === "wrong");
+  }
+  showListenStatus(verdictNoteText(result, note) + trainerScoreText(),
+    verdictClass(result));
 }
 function trainerVerdict(result){
   const now = trainerNowChord();
@@ -2350,7 +2749,8 @@ async function startTrainer(){
     countIn: settings.listen && settings.wait ? 0 : 4,
     nextTime:performance.now(),
     waiting: !!(settings.listen && settings.wait),
-    advanceTimer:null, okCount:0, wrongCount:0, barCount:0, barDone:false };
+    advanceTimer:null, okCount:0, wrongCount:0, barCount:0, barDone:false,
+    pickIdx:0 };
   renderStage(); renderStrumStrip(-1);
   $("#trainerBtn").textContent = "⏹ Stopp";
   if (trainer.waiting){
@@ -2359,7 +2759,9 @@ async function startTrainer(){
     trainerPrompt();                       /* kein Takt: erst OK, dann weiter */
   } else {
     if (settings.listen)
-      showListenStatus("👂 Ich lausche – spiele jeden Akkord im Takt mit.", "wait");
+      showListenStatus(isFinger()
+        ? "👂 Ich lausche – zupfe jede markierte Saite im Takt mit."
+        : "👂 Ich lausche – spiele jeden Akkord im Takt mit.", "wait");
     trainerTick();
   }
 }
@@ -2372,7 +2774,7 @@ function stopTrainer(){
   $("#trainerBtn").textContent = "▶ Start";
   $("#countIn").textContent = "";
   renderStrumStrip(-1); renderBeatDots(-1);
-  trainer.bar = 0; renderStage();
+  trainer.bar = 0; trainer.pickIdx = 0; renderStage();
   refreshListenIdle("trainer");
 }
 $("#trainerBtn").addEventListener("click", () => trainer.running ? stopTrainer() : startTrainer());
@@ -2397,11 +2799,13 @@ function makeChordSong(o){
       seq++;
     });
   });
-  return { title:o.title, group:"bryan", chordsOnly:true, meta:o.meta,
+  return { title:o.title, group:o.group || "bryan", chordsOnly:true, meta:o.meta,
+    fingerpicking:!!o.fingerpicking, fingerPattern:o.fingerPattern || null,
     bpm:o.bpm, beats:beats, time:o.time || "4/4", pattern:o.pattern || "lagerfeuer",
     lines:lines, bars:bars };
 }
 const BRYAN_META = "Bryan Adams · nur Akkordfolge als Übung – ohne Text, ohne Melodie · vereinfacht für Ukulele";
+const FINGER_META = "Traditionell · gemeinfrei · 👆 Fingerpicking-Beispiel · Akkordfolge zum Zupfen (ohne Text)";
 const SONGS = [
   /* Jedes Lied hat seine eigene Melodie, Akkordfolge, Taktart und sein
      eigenes Tempo. bars = Takte der ersten Strophe (Jingle Bells:
@@ -2554,6 +2958,43 @@ const SONGS = [
       { c:"C:1.5 G7:1.5", seq:9,  n:"C5:0.75 G4:0.25 E4:0.5 G4:0.75 F4:0.25 D4:0.5" },
       { c:"C",            seq:10, n:"C4:3" }
     ]},
+  /* 👆 Gemeinfreie Fingerpicking-Beispiele (Traditionals):
+     Akkordfolgen zum Zupfen, Auswahl schaltet Fingerpicking ein. */
+  makeChordSong({ title:"House of the Rising Sun", bpm:72, beats:3, time:"6/8",
+    group:"finger", fingerpicking:true, fingerPattern:"travis",
+    meta:FINGER_META + " · A-Moll · 6/8-Takt, wiegend zupfen · Tempo-Vorschlag ♩ = 72 · Muster-Tipp: Travis",
+    sections:[
+      ["Intro",   "Am C D F Am C E*2"],
+      ["Strophe", "Am C D F Am C E*2"],
+      ["Strophe", "Am C D F Am E Am*2"],
+      ["Strophe", "Am C D F Am C E*2"],
+      ["Outro",   "Am C D F Am E Am*2"]
+    ]}),
+  makeChordSong({ title:"Amazing Grace", bpm:72, beats:3, time:"3/4",
+    group:"finger", fingerpicking:true, fingerPattern:"welle",
+    meta:FINGER_META + " · C-Dur · 3/4-Walzertakt · Tempo-Vorschlag ♩ = 72 · Muster-Tipp: Welle",
+    sections:[
+      ["Strophe", "C F C G C F C G C*2"],
+      ["Strophe", "C F C G C F C G C*2"],
+      ["Outro",   "C F C G C*2"]
+    ]}),
+  makeChordSong({ title:"Scarborough Fair", bpm:76, beats:3, time:"6/8",
+    group:"finger", fingerpicking:true, fingerPattern:"welle",
+    meta:FINGER_META + " · A-Moll · 6/8-Takt, wiegend zupfen · Tempo-Vorschlag ♩ = 76 · Muster-Tipp: Welle",
+    sections:[
+      ["Strophe", "Am*2 G Am C Am G Am*2"],
+      ["Strophe", "Am*2 G Am C Am G Am*2"],
+      ["Outro",   "Am G Am*2"]
+    ]}),
+  makeChordSong({ title:"Greensleeves", bpm:72, beats:3, time:"6/8",
+    group:"finger", fingerpicking:true, fingerPattern:"oben",
+    meta:FINGER_META + " · A-Moll · 6/8-Takt, wiegend zupfen · Tempo-Vorschlag ♩ = 72 · Muster-Tipp: Melodie oben",
+    sections:[
+      ["Strophe", "Am C G Am E Am E*2"],
+      ["Strophe", "Am C G Am E Am*2"],
+      ["Refrain", "C G Am E Am C G Am E Am*2"],
+      ["Outro",   "Am E Am*2"]
+    ]}),
   makeChordSong({ title:"Heaven", bpm:70, pattern:"halbe",
     meta:BRYAN_META + " · C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 70",
     sections:[
@@ -2707,20 +3148,25 @@ function normalizeSearch(text){
 function songPickerMeta(song, group){
   const tempo = song.time + "-Takt · ♩ = " + song.bpm;
   if (group === "bryan") return "nur Akkordfolge, ohne Text · " + tempo;
+  if (group === "finger") return "👆 Fingerpicking · gemeinfrei · " + tempo;
   if (group === "archiv")
     return "eigenes Lied · " + tempo + " · " + song.bars.length + " Takte";
   return "mit Text · " + tempo;
 }
 function renderSongPicker(){
   const song = activeSong();
-  const group = customSong ? "archiv" : (song.group === "bryan" ? "bryan" : "weihnachten");
+  const group = customSong ? "archiv"
+    : (song.group === "bryan" ? "bryan"
+    : song.group === "finger" ? "finger" : "weihnachten");
   const groupLabel = group === "bryan" ? "🎸 Bryan Adams"
+    : group === "finger" ? "🎼 Fingerpicking"
     : group === "archiv" ? "📂 Archiv" : "🎄 Weihnachten";
   $("#songPillTitle").textContent = song.title;
   /* Pille kurz halten, damit auf dem Handy nichts abgeschnitten wird;
      die ausführliche Zeile steht im Dropdown am Lied. */
   $("#songPillSub").textContent = groupLabel + " · " +
-    (group === "bryan" ? "nur Akkorde" : group === "archiv" ? "eigenes Lied" : "mit Text") +
+    (group === "bryan" ? "nur Akkorde" : group === "finger" ? "gemeinfrei"
+    : group === "archiv" ? "eigenes Lied" : "mit Text") +
     " · " + song.time + " · ♩ = " + song.bpm;
   const query = normalizeSearch($("#songSearch").value.trim());
   const matches = (title, meta, label) =>
@@ -2733,12 +3179,20 @@ function renderSongPicker(){
     '<span class="si-check" aria-hidden="true">' + (current ? "✓" : "") + "</span></button>";
   let html = "";
   const christmas = SONGS.map((sg, i) => ({ sg:sg, i:i }))
-    .filter(x => x.sg.group !== "bryan" &&
+    .filter(x => !x.sg.group &&
       matches(x.sg.title, songPickerMeta(x.sg, "weihnachten"), "Weihnachten Weihnachtslieder"));
   if (christmas.length)
     html += '<div class="song-group-label">🎄 Weihnachten · mit Text</div>' +
       christmas.map(x => item('data-picker-song="' + x.i + '"', x.sg.title,
         songPickerMeta(x.sg, "weihnachten"), !customSong && x.i === songIdx)).join("");
+  const fingerSongs = SONGS.map((sg, i) => ({ sg:sg, i:i }))
+    .filter(x => x.sg.group === "finger" &&
+      matches(x.sg.title, songPickerMeta(x.sg, "finger"),
+        "Fingerpicking gemeinfrei Traditionals zupfen"));
+  if (fingerSongs.length)
+    html += '<div class="song-group-label">🎼 Fingerpicking · gemeinfreie Beispiele</div>' +
+      fingerSongs.map(x => item('data-picker-song="' + x.i + '"', x.sg.title,
+        songPickerMeta(x.sg, "finger"), !customSong && x.i === songIdx)).join("");
   const bryan = SONGS.map((sg, i) => ({ sg:sg, i:i }))
     .filter(x => x.sg.group === "bryan" &&
       matches(x.sg.title, songPickerMeta(x.sg, "bryan"), "Bryan Adams"));
@@ -2825,6 +3279,16 @@ $("#songMenuList").addEventListener("click", e => {
   $("#transposeVal").textContent = "0";
   settings.song = songIdx; store.set("song", songIdx);
   stopAutoScroll(); stopSongPlay(false); stopSongPractice(false);
+  /* 👆 Fingerpicking-Beispiel: Spielart + Muster-Tipp gleich einschalten */
+  if (SONGS[songIdx].fingerpicking){
+    if (SONGS[songIdx].fingerPattern &&
+        FINGER_PATTERNS[SONGS[songIdx].fingerPattern]){
+      settings.fingerPattern = SONGS[songIdx].fingerPattern;
+      store.set("fingerPattern", settings.fingerPattern);
+    }
+    settings.playStyle = "finger"; store.set("playStyle", "finger");
+    syncPlayStyleUI();
+  }
   applySongDefaults(); renderSong(); refreshListenIdle("lieder");
 });
 function setTranspose(delta){
@@ -2915,10 +3379,25 @@ function buildSongEvents(song){
     const segs = barChords(bar, barBeats);
     events.push({ beat:beat, type:"bar", barIdx:barIdx,
       chord:segs.map(s => displayChord(s.name)).join(" → "), seq:bar.seq });
-    strumStepsFor(song, barBeats).forEach(st => {
-      events.push({ beat:beat + st.at, type:"strum", dir:st.dir,
-        chord:chordAtBeat(segs, st.at) });
-    });
+    if (isFinger()){
+      /* 👆 Begleitung gezupft: Achtel-Muster, Saite für Saite.
+         Bei Griffwechsel im Takt gilt ab dort der neue Griff. */
+      const seq = fingerSeq(song.beats);
+      const count = Math.max(1, Math.round(barBeats * 2));
+      for (let k = 0; k < count; k++){
+        const at = k / 2;
+        const chord = chordAtBeat(segs, at);
+        const frets = chordFrets(chord) || [0,0,0,0];
+        const s = seq[k % seq.length];
+        events.push({ beat:beat + at, type:"pickSound", chord:chord,
+          string:s, fret:frets[s], pickIdx:k, pickCount:count });
+      }
+    } else {
+      strumStepsFor(song, barBeats).forEach(st => {
+        events.push({ beat:beat + st.at, type:"strum", dir:st.dir,
+          chord:chordAtBeat(segs, st.at) });
+      });
+    }
     let at = 0;
     bar.n.split(" ").forEach(token => {
       const bits = token.split(":");
@@ -2964,6 +3443,19 @@ function songPlaySchedule(){
     } else if (ev.type === "strum"){
       if (ev.dir === "–") playChuck(when, 0.34);   /* nur mit HQ-Samples hörbar */
       else playChord(ev.chord, ev.dir === "↑" ? "aufschlag" : "strum", when, 0.34);
+    } else if (ev.type === "pickSound"){
+      /* 👆 Einzelne Saite zupfen + Tab-Markierung mitwandern lassen */
+      pluck(stringFreq(ev.string, ev.fret), when,
+        activeSong().chordsOnly ? 0.95 : 0.62);
+      const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+      songPlay.timeouts.push(setTimeout(() => {
+        if (!songPlay.running) return;
+        renderTab("paTab", ev.chord, activeSong().beats, ev.pickIdx, ev.pickCount);
+        const notes = fingerNotesFor(ev.chord, activeSong().beats, ev.pickCount);
+        const hint = $("#paPickHint");
+        if (hint) hint.innerHTML =
+          pickHintHtml(notes[ev.pickIdx], notes.length, notes[ev.pickIdx + 1]);
+      }, delay));
     } else if (ev.type === "step"){
       const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
       songPlay.timeouts.push(setTimeout(() => {
@@ -3022,7 +3514,7 @@ function startSongPlay(){
     steps:steps, stepIdx:0,
     startAt:0, totalBeats:built.totalBeats, beatDur:60 / settings.songBpm };
   updateSongPlayLabel();
-  $("#paTitle").textContent = "▶ Vorspielen";
+  $("#paTitle").textContent = isFinger() ? "▶ Vorspielen · 👆 Fingerpicking" : "▶ Vorspielen";
   $("#paNowLabel").textContent = "Jetzt klingt";
   if (steps.length) showStepStage(0, steps);
   /* Vorzähler in der Taktart des Lieds (3/4 und 6/8 zählen 3, 4/4 zählt 4) */
@@ -3083,9 +3575,28 @@ function applySongDefaults(){
    ◀ ▶ blättert auch im Stand durch die Griffe, ▶ startet ab dort. */
 let practice = { running:false, steps:[], idx:0, ok:0, wrong:0, scored:{},
                  mode:"timed", listenMode:false, events:[], evIdx:0,
-                 startAt:0, totalBeats:0, beatDur:0.6,
+                 startAt:0, totalBeats:0, beatDur:0.6, pickIdx:0,
                  schedTimer:null, advanceTimer:null, timeouts:[] };
 let idleSteps = [];
+
+/* 👆 Zupf-Töne eines Mitspiel-Schritts: Muster so lang, wie der
+   Griff gilt (halber Takt = halbes Muster, ganzer Takt = ganzes).
+   Gilt ein Griff länger als einen Takt, wiederholt sich das Muster
+   im Tempo-Modus; beim Warten zählt eine Muster-Runde pro Griff. */
+function stepFingerNotes(step){
+  const beats = activeSong().beats;
+  const count = Math.max(1, Math.min(
+    Math.round((step.dur || beats) * 2), fingerSeq(beats).length));
+  return fingerNotesFor(step.chord, beats, count);
+}
+function renderPaTab(step, activeIdx){
+  const notes = stepFingerNotes(step);
+  const idx = Math.max(0, Math.min(activeIdx || 0, notes.length - 1));
+  renderTab("paTab", step.chord, activeSong().beats, idx, notes.length);
+  const hint = $("#paPickHint");
+  if (hint) hint.innerHTML = pickHintHtml(notes[idx], notes.length, notes[idx + 1]);
+  return notes;
+}
 
 /* Akkord-Nummern (seq) den Textzeilen zuordnen */
 function parseSongLines(song){
@@ -3306,6 +3817,7 @@ function showStepStage(idx, steps){
     Math.round(idx / Math.max(1, steps.length) * 100) + "%";
   $("#paLyric").innerHTML = renderLyricLine(step.lineIdx, step.seq);
   $("#paLyricNext").textContent = nextLyricText(step.lineIdx);
+  if (isFinger()) renderPaTab(step, practice.pickIdx || 0);
   renderPaBeats(-1);
   highlightSongChord(step.seq);
   renderPaStrip(idx, steps);
@@ -3318,19 +3830,22 @@ function practiceScoreText(){
 }
 function renderPlayAlongIdle(reset){
   if (practice.running || songPlay.running) return;
-  $("#paTitle").textContent = "🎵 Mitspielen";
-  $("#paNowLabel").textContent = "Jetzt spielen";
+  $("#paTitle").textContent = isFinger() ? "👆 Mitspielen · Fingerpicking" : "🎵 Mitspielen";
+  $("#paNowLabel").textContent = isFinger() ? "Jetzt greifen + zupfen" : "Jetzt spielen";
   idleSteps = songPracticeSteps();
   practice.steps = idleSteps;
+  if (reset) practice.pickIdx = 0;
   const idx = reset ? 0
     : Math.max(0, Math.min(practice.idx || 0, idleSteps.length - 1));
   showStepStage(idx, idleSteps);
   setPaStatus(idx > 0
     ? "Griff " + (idx + 1) + "/" + idleSteps.length +
       " – ▶ Mitspielen startet ab hier."
-    : activeSong().chordsOnly
-      ? "▶ Mitspielen: Akkordfolge im Tempo, Griff für Griff."
-      : "▶ Mitspielen: Griffe kommen nacheinander im Tempo, Text darunter.", "");
+    : isFinger()
+      ? "▶ Mitspielen: Zupf-Muster im Tempo, Saite für Saite – Tab zeigt, was drankommt."
+      : activeSong().chordsOnly
+        ? "▶ Mitspielen: Akkordfolge im Tempo, Griff für Griff."
+        : "▶ Mitspielen: Griffe kommen nacheinander im Tempo, Text darunter.", "");
   updateSongPlayLabel();
 }
 function updateSongPlayLabel(){
@@ -3363,7 +3878,17 @@ function startTimedFrom(idx, countIn){
   song.bars.forEach(bar => { barStarts.add(Math.round(bb * 100) / 100); bb += bar.beats || song.beats; });
   const events = [];
   steps.forEach((st, i) => {
-    if (i >= idx) events.push({ beat:st.startBeat, type:"step", idx:i });
+    if (i < idx) return;
+    events.push({ beat:st.startBeat, type:"step", idx:i });
+    if (isFinger()){
+      /* 👆 Achtel-Ereignisse: Tab-Markierung + Lausch-Ziel pro Saite.
+         Gilt der Griff länger als einen Takt, wiederholt sich das Muster. */
+      const notes = stepFingerNotes(st);
+      const eighths = Math.max(1, Math.round((st.dur || song.beats) * 2));
+      for (let k = 0; k < eighths; k++)
+        events.push({ beat:st.startBeat + k / 2, type:"pick", idx:i,
+          pickIdx:k % notes.length });
+    }
   });
   for (let b = Math.ceil(startBeat - 0.001); b < practice.totalBeats - 0.001; b++)
     events.push({ beat:b, type:"click", accent:barStarts.has(b) });
@@ -3371,13 +3896,14 @@ function startTimedFrom(idx, countIn){
     if (ev.type === "note" && ev.beat >= startBeat - 0.001)
       events.push({ beat:ev.beat, type:"note", midi:ev.midi, dur:ev.dur });
   });
-  events.sort((a, b) => a.beat - b.beat ||
-    (a.type === "step" ? -1 : b.type === "step" ? 1 : 0));
+  const rank = t => t === "step" ? 0 : t === "pick" ? 1 : t === "click" ? 2 : 3;
+  events.sort((a, b) => a.beat - b.beat || rank(a.type) - rank(b.type));
   practice.events = events;
   practice.evIdx = 0;
   const countBeats = countIn ? song.beats : 0;
   practice.startAt = audioCtx.currentTime + 0.08 +
     countBeats * practice.beatDur - startBeat * practice.beatDur;
+  practice.pickIdx = 0;
   showStepStage(idx, steps);
   for (let i = 0; i < countBeats; i++){
     const when = practice.startAt + (startBeat - countBeats + i) * practice.beatDur;
@@ -3385,11 +3911,17 @@ function startTimedFrom(idx, countIn){
     practice.timeouts.push(setTimeout(() => {
       if (practice.running)
         setPaStatus("Vorzähler (" + song.time + "): " + (countBeats - i) +
-          " … gleich " + displayChord(step.chord) + " spielen.", "wait");
+          " … gleich " + displayChord(step.chord) +
+          (isFinger() ? " greifen und zupfen." : " spielen."), "wait");
     }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
   }
-  if (!countIn && practice.listenMode)
-    setListenTarget(step.chord, practiceVerdict);
+  if (!countIn && practice.listenMode){
+    if (isFinger()){
+      const note = stepFingerNotes(step)[0];
+      setListenNoteTarget(note, result =>
+        practiceNoteVerdict(result, idx, 0, note));
+    } else setListenTarget(step.chord, practiceVerdict);
+  }
   timedSchedule();
 }
 function timedSchedule(){
@@ -3405,13 +3937,30 @@ function timedSchedule(){
       practice.timeouts.push(setTimeout(() => {
         if (!practice.running || practice.mode !== "timed") return;
         const st = practice.steps[ev.idx];
+        practice.pickIdx = 0;
         showStepStage(ev.idx, practice.steps);
-        if (practice.listenMode) setListenTarget(st.chord, practiceVerdict);
+        if (practice.listenMode && !isFinger())
+          setListenTarget(st.chord, practiceVerdict);
         const nx = practice.steps[ev.idx + 1];
         setPaStatus("▶ " + (st.section ? st.section + " · " : "") +
-          displayChord(st.chord) + " spielen" +
+          displayChord(st.chord) + (isFinger() ? " greifen und zupfen" : " spielen") +
           (nx ? " → dann " + displayChord(nx.chord) : " · letzter Griff") +
           practiceScoreText(), "");
+      }, delay));
+    } else if (ev.type === "pick"){
+      /* 👆 Nächste Saite im Muster: Tab markieren, Lausch-Ziel setzen */
+      const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+      practice.timeouts.push(setTimeout(() => {
+        if (!practice.running || practice.mode !== "timed") return;
+        const st = practice.steps[ev.idx];
+        if (!st) return;
+        practice.pickIdx = ev.pickIdx;
+        const notes = renderPaTab(st, ev.pickIdx);
+        if (practice.listenMode){
+          const note = notes[ev.pickIdx];
+          setListenNoteTarget(note, result =>
+            practiceNoteVerdict(result, ev.idx, ev.pickIdx, note));
+        }
       }, delay));
     } else if (ev.type === "click"){
       if (settings.playClick && when >= audioCtx.currentTime - 0.05)
@@ -3439,14 +3988,67 @@ function timedSchedule(){
   }
   practice.schedTimer = setTimeout(timedSchedule, 90);
 }
-/* --- ⏸ Warten: nächster Griff erst nach ✓ OK --- */
+/* --- ⏸ Warten: nächster Griff (bzw. nächste Saite) erst nach ✓ OK --- */
 function practicePrompt(){
   const step = practice.steps[practice.idx];
   if (!step){ finishSongPractice(); return; }
   showStepStage(practice.idx, practice.steps);
+  if (isFinger()){
+    const notes = stepFingerNotes(step);
+    const note = notes[practice.pickIdx || 0];
+    renderPaTab(step, practice.pickIdx || 0);
+    setListenNoteTarget(note, result =>
+      practiceNoteVerdict(result, practice.idx, practice.pickIdx || 0, note));
+    setPaStatus("⏸ " + displayChord(step.chord) + " greifen und die " +
+      note.label + " zupfen – ich warte, bis sie OK ist." +
+      practiceScoreText(), "wait");
+    return;
+  }
   setListenTarget(step.chord, practiceVerdict);
   setPaStatus("⏸ Spiele " + displayChord(step.chord) +
     " – ich warte, bis der Griff OK ist." + practiceScoreText(), "wait");
+}
+/* Urteil zu einer einzelnen gezupften Saite im Lied */
+function practiceNoteVerdict(result, stepIdx, pickIdx, note){
+  if (!practice.running) return;
+  if (practice.mode === "wait"){
+    if (stepIdx !== practice.idx || pickIdx !== (practice.pickIdx || 0)) return;
+    const step = practice.steps[practice.idx];
+    if (!step) return;
+    if (result.verdict === "ok"){
+      practice.ok++;
+      setPaStatus(verdictNoteText(result, note) + " Weiter geht's …" +
+        practiceScoreText(), "ok");
+      setListenTarget(null);
+      practice.advanceTimer = setTimeout(() => {
+        if (!practice.running) return;
+        practice.pickIdx = (practice.pickIdx || 0) + 1;
+        if (practice.pickIdx >= stepFingerNotes(step).length){
+          practice.pickIdx = 0;
+          practice.idx++;                 /* Muster durch: nächster Griff */
+        }
+        practicePrompt();
+      }, 650);
+    } else {
+      if (result.verdict === "wrong") practice.wrong++;
+      setPaStatus(verdictNoteText(result, note) + practiceScoreText(),
+        verdictClass(result));
+    }
+    return;
+  }
+  /* Im Tempo mit Lauschen: pro Saite zählen, aber nicht anhalten.
+     Ein späteres ✓ auf derselben Saite korrigiert ein ✗. */
+  const key = stepIdx + ":" + pickIdx;
+  if (result.verdict === "ok"){
+    if (practice.scored[key] === "wrong") practice.wrong--;
+    if (practice.scored[key] !== "ok") practice.ok++;
+    practice.scored[key] = "ok";
+  } else if (result.verdict === "wrong" && !practice.scored[key]){
+    practice.wrong++;
+    practice.scored[key] = "wrong";
+  }
+  setPaStatus(verdictNoteText(result, note) + practiceScoreText(),
+    verdictClass(result));
 }
 function practiceVerdict(result){
   if (!practice.running) return;
@@ -3496,10 +4098,10 @@ async function startPlayAlong(){
   practice = { running:true, steps:songPracticeSteps(), idx:startIdx,
     ok:0, wrong:0, scored:{}, mode:"timed", listenMode:!!settings.listen,
     events:[], evIdx:0, startAt:0, totalBeats:0, beatDur:60 / settings.songBpm,
-    schedTimer:null, advanceTimer:null, timeouts:[] };
+    pickIdx:0, schedTimer:null, advanceTimer:null, timeouts:[] };
   $("#songPlayStatus").textContent = "";
-  $("#paTitle").textContent = "🎵 Mitspielen";
-  $("#paNowLabel").textContent = "Jetzt spielen";
+  $("#paTitle").textContent = isFinger() ? "👆 Mitspielen · Fingerpicking" : "🎵 Mitspielen";
+  $("#paNowLabel").textContent = isFinger() ? "Jetzt greifen + zupfen" : "Jetzt spielen";
   updateSongPlayLabel();
   if (settings.listen && settings.wait){
     practice.mode = "wait";
@@ -3548,6 +4150,7 @@ function jumpToStep(target){
   try {
     if (!practice.running){
       const idx = Math.max(0, Math.min(target, steps.length - 1));
+      practice.pickIdx = 0;
       showStepStage(idx, steps);
       setPaStatus("Griff " + (idx + 1) + "/" + steps.length +
         " – ▶ Mitspielen startet ab hier.", "");
@@ -3560,6 +4163,7 @@ function jumpToStep(target){
     if (practice.mode === "wait"){
       if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
       practice.idx = idx;
+      practice.pickIdx = 0;
       practicePrompt();
     } else {
       startTimedFrom(idx, false);
@@ -4671,7 +5275,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTMiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTQiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
@@ -4685,6 +5289,7 @@ $("#bpm").value = settings.bpm;
 $("#bpmVal").textContent = settings.bpm;
 $("#scrollSpeed").value = settings.scrollSpeed;
 applySongDefaults();
+syncPlayStyleUI();
 renderStage();
 renderStrumStrip(-1);
 renderSong();
