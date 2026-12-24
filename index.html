@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v7 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v8 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -299,11 +299,42 @@
   .vol-row{display:flex; align-items:center; gap:12px; flex:1}
   .vol-row label{font-weight:700; white-space:nowrap}
 
-  /* ---------- Pro-Leiste: HQ/Lautstärke/Wach direkt sichtbar ---------- */
-  .pro-bar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:8px;
-    background:var(--accent-soft); border:1px solid var(--accent); border-radius:14px; padding:4px 14px}
+  /* ---------- Pro-Leiste: HQ/Lautstärke/Wach eingeklappt (spart Platz) ----------
+     Standardmäßig zu: nur eine schmale Zeile mit dem Status.
+     Antippen klappt die Einstellungen auf. */
+  .pro-bar{margin-top:8px;
+    background:var(--accent-soft); border:1px solid var(--accent); border-radius:14px; padding:0 14px}
+  .pro-bar summary{list-style:none; cursor:pointer; min-height:42px;
+    display:flex; align-items:center; gap:8px;
+    font-weight:800; font-size:.95rem; color:var(--wood-dark)}
+  .pro-bar summary::-webkit-details-marker{display:none}
+  .pro-bar summary .chev{margin-left:auto; flex:none; transition:transform .2s}
+  .pro-bar[open] summary .chev{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){ .pro-bar summary .chev{transition:none} }
+  .pro-bar-body{display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:2px 0 10px}
   .pro-bar .wake{min-height:38px; font-weight:750; font-size:.95rem; gap:7px}
   .pro-bar .vol-row{order:3; flex-basis:100%}
+
+  /* ---------- 👂 Lausch-Modus: Griff per Mikrofon prüfen, ⏸ Warten ---------- */
+  .listen-status{margin-top:12px; padding:12px 16px; border-radius:14px;
+    border:1px solid var(--line); background:var(--card2);
+    font-weight:800; font-size:1.08rem; line-height:1.45; text-align:center}
+  .listen-status[hidden]{display:none}
+  .listen-status.ok{background:var(--green-soft); border-color:var(--green); color:var(--green)}
+  .listen-status.wrong{background:#3a211b; border-color:var(--red); color:var(--red)}
+  .listen-status.wait{border-color:var(--accent); color:var(--wood-dark)}
+  .stage .now.ok{border-color:var(--green); background:var(--green-soft)}
+  .stage .now.wrong{border-color:var(--red)}
+  .practice-box{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px;
+    margin:0 0 12px; padding:10px 16px; border-radius:14px;
+    border:1px solid var(--accent); background:var(--card)}
+  .practice-box[hidden]{display:none}
+  .practice-box .practice-diagram{flex:none}
+  .practice-box .practice-text{flex:1; min-width:200px; font-weight:800;
+    font-size:1.12rem; line-height:1.45}
+  .practice-box.ok{border-color:var(--green); background:var(--green-soft)}
+  .practice-box.wrong{border-color:var(--red)}
+  .practice-box .btn{min-height:46px; padding:8px 16px}
   .hq-status{font-weight:800; color:var(--wood-dark); min-width:2.6em}
   .icon-btn.ready{border-color:var(--accent); background:var(--accent-soft)}
   .install-status{font-weight:750; color:var(--wood-dark); margin-top:10px; line-height:1.5}
@@ -454,8 +485,8 @@
     .chip{min-height:42px; padding:7px 13px}
     .song-controls{gap:8px 14px; margin-bottom:8px}
     .song-play-status{margin:0 0 6px}
-    .song-box{max-height:calc(100dvh - 330px); min-height:200px; padding:14px 14px 20px}
-    body[data-mode="simple"] .song-box{max-height:calc(100dvh - 252px)}
+    .song-box{max-height:calc(100dvh - 430px); min-height:180px; padding:14px 14px 20px}
+    body[data-mode="simple"] .song-box{max-height:calc(100dvh - 352px)}
     .song-box h2{font-size:1.4rem}
     .song-meta{margin-bottom:12px}
     .seg .seg-text{font-size:1.12rem}
@@ -484,7 +515,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v7">v7</span></div>
+        <span class="version-pill" data-version title="Version v8">v8</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -503,19 +534,25 @@
       <button class="tab" role="tab" data-tab="lieder" aria-selected="false"><span class="tab-ico">🎵</span>Lieder</button>
       <button class="tab" role="tab" data-tab="archiv" aria-selected="false"><span class="tab-ico">📂</span>Archiv</button>
     </nav>
-    <div class="pro-bar pro-only" aria-label="Pro-Optionen">
-      <label class="wake"><span>✨ HQ-Klang</span>
-        <span class="switch"><input type="checkbox" id="hqTogglePro" aria-label="HQ-Klang einschalten"><span class="track"></span></span>
-      </label>
-      <span class="hq-status" id="hqStatus" aria-live="polite">aus</span>
-      <div class="vol-row pro-vol">
-        <label for="volumePro">Lautstärke</label>
-        <input type="range" id="volumePro" min="0" max="100" step="1" value="80">
+    <details class="pro-bar pro-only" id="proBar">
+      <summary aria-label="Pro-Einstellungen auf- oder zuklappen">
+        <span id="proSummaryText">✨ HQ: aus · Lautstärke 80 · Wach: aus</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="pro-bar-body">
+        <label class="wake"><span>✨ HQ-Klang</span>
+          <span class="switch"><input type="checkbox" id="hqTogglePro" aria-label="HQ-Klang einschalten"><span class="track"></span></span>
+        </label>
+        <span class="hq-status" id="hqStatus" aria-live="polite">aus</span>
+        <div class="vol-row pro-vol">
+          <label for="volumePro">Lautstärke</label>
+          <input type="range" id="volumePro" min="0" max="100" step="1" value="80">
+        </div>
+        <label class="wake"><span>Bildschirm wach</span>
+          <span class="switch"><input type="checkbox" id="wakeTogglePro" aria-label="Bildschirm wach halten"><span class="track"></span></span>
+        </label>
       </div>
-      <label class="wake"><span>Bildschirm wach</span>
-        <span class="switch"><input type="checkbox" id="wakeTogglePro" aria-label="Bildschirm wach halten"><span class="track"></span></span>
-      </label>
-    </div>
+    </details>
   </div>
 </header>
 
@@ -674,10 +711,20 @@
       <p class="hint" style="text-align:center; margin-top:10px">↓ Abschlag (vom Kinn weg über die Saiten) · ↑ Aufschlag · – Pause, Hand schwingt weiter</p>
       <div class="trainer-actions">
         <button class="btn start-btn" id="trainerBtn">▶ Start</button>
+        <label class="wake"><span>👂 Lauschen</span>
+          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft den Griff"><span class="track"></span></span>
+        </label>
+        <label class="wake"><span>⏸ Warten</span>
+          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: nächster Akkord erst, wenn der Griff OK war"><span class="track"></span></span>
+        </label>
         <label class="wake pro-only"><span>Akkord mitspielen</span>
           <span class="switch"><input type="checkbox" id="playAlong"><span class="track"></span></span>
         </label>
       </div>
+      <div class="listen-status" id="listenStatus" aria-live="polite" hidden></div>
+      <p class="hint" style="text-align:center; margin:10px 0 0">👂 <strong>Lauschen:</strong> Das Mikrofon hört zu und sagt, ob dein Griff OK war.
+        ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App): Der nächste Akkord kommt erst, wenn der Griff OK war – ohne Takt, in deinem Tempo.
+        Kräftig strummen und das Handy nah an die Ukulele legen.</p>
     </div>
   </section>
 
@@ -692,6 +739,16 @@
       <div class="control-group">
         <label class="wake"><span>🎵 Melodie</span>
           <span class="switch"><input type="checkbox" id="melodyToggle" checked aria-label="Melodie mitspielen"><span class="track"></span></span>
+        </label>
+      </div>
+      <div class="control-group">
+        <label class="wake"><span>👂 Lauschen</span>
+          <span class="switch"><input type="checkbox" data-listen-toggle aria-label="Lausch-Modus: Mikrofon prüft den Griff"><span class="track"></span></span>
+        </label>
+      </div>
+      <div class="control-group">
+        <label class="wake"><span>⏸ Warten</span>
+          <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: nächster Akkord erst, wenn der Griff OK war"><span class="track"></span></span>
         </label>
       </div>
       <div class="control-group pro-only">
@@ -725,6 +782,14 @@
       </div>
     </div>
     <div class="song-play-status" id="songPlayStatus" aria-live="polite"></div>
+    <div class="practice-box" id="practiceBox" hidden>
+      <div class="practice-diagram" id="practiceDiagram"></div>
+      <div class="practice-text" id="practiceText" aria-live="polite"></div>
+      <button class="btn secondary" id="practiceSkip">Überspringen ▶</button>
+    </div>
+    <p class="hint" style="margin:0 0 10px">👂 <strong>Lauschen:</strong> Das Mikrofon prüft jeden Griff im Lied und sagt, ob er OK war.
+      ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App): Der nächste Akkord kommt erst nach ✓ OK.
+      Ohne Warten geht es nach einer Weile auch so weiter. Kräftig strummen, Handy nah an die Ukulele.</p>
     <div class="song-box" id="songBox"></div>
     <h3 class="pro-only" style="margin-top:20px; font-size:1.2rem">Akkorde in diesem Lied</h3>
     <div class="used-chords pro-only" id="usedChords"></div>
@@ -778,7 +843,7 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v7</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v8</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Alle Lieder sind gemeinfreie Traditionals. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
@@ -789,7 +854,7 @@
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v7</span></h3>
+    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v8</span></h3>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
       Tippe auf „App installieren“. Falls der Browser keinen Installationsdialog anbietet:
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
@@ -834,8 +899,16 @@
     </div>
     <p class="sheet-sub"><strong>Simple | Pro:</strong> Simple zeigt nur das Wesentliche –
       Frei spielen, Stimmen, die „Big 4“, Trainer und Lieder mit Melodie, alles ohne Scrollen.
-      Pro zeigt alle Optionen: ✨ HQ-Klang, Lautstärke und Bildschirm-wach direkt oben,
+      Pro zeigt alle Optionen: ✨ HQ-Klang, Lautstärke und Bildschirm-wach eingeklappt
+      in einer schmalen Zeile oben (antippen zum Aufklappen, damit sie keinen Platz wegnehmen),
       dazu alle Akkorde, Strumming-Muster, Tempo, Transponieren, Auto-Scroll und Tipps.</p>
+    <p class="sheet-sub"><strong>👂 Lauschen + ⏸ Warten</strong> (im Trainer und bei den Liedern):
+      Das Mikrofon hört den gestrummten Akkord und sagt, ob der Griff OK war
+      („✓ OK“ oder „✗ gehört: … · gesucht: …“). Mit <strong>Warten</strong> – wie im
+      Band-Modus der Klavier-App – kommt der nächste Akkord erst, wenn der Griff OK war;
+      ohne Warten läuft der Trainer im Takt weiter bzw. das Lied nach einer Weile.
+      Kräftig strummen und das Handy nah an die Ukulele legen; in lauter Umgebung
+      kann die Erkennung unsicher sein („nicht klar erkannt“ heißt: einfach nochmal strummen).</p>
     <button class="btn secondary" id="menuClose">Schließen</button>
   </div>
 </div>
@@ -857,7 +930,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v7";
+const APP_VERSION = "v8";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -882,7 +955,9 @@ const settings = {
   mode: store.get("mode", "simple"),
   hq: store.get("hq", false),
   songBpm: store.get("songBpm", 90),
-  songPattern: store.get("songPattern", "lagerfeuer")
+  songPattern: store.get("songPattern", "lagerfeuer"),
+  listen: store.get("listen", false),   /* 👂 Lausch-Modus (Trainer + Lieder) */
+  wait: store.get("wait", false)        /* ⏸ Warten wie Band in der Klavier-App */
 };
 
 /* ---------- Saiten & Akkorddaten ----------
@@ -940,6 +1015,7 @@ function fullChordName(name){
 
 /* ---------- Klang: Karplus-Strong-Zupfsynthese ---------- */
 let audioCtx = null, masterGain = null, reverbGain = null;
+let listenIgnoreUntil = 0;   /* App-eigene Töne im Lausch-Modus ausblenden */
 const bufferCache = {};
 function ensureAudio(){
   if (!audioCtx){
@@ -1018,8 +1094,17 @@ function hqStatusText(){
   if (hqState === "fehler") return "⚠ lädt nicht – Synthese";
   return "an · lädt beim 1. Ton";
 }
+function updateProSummary(){
+  const el = document.querySelector("#proSummaryText");
+  if (!el) return;
+  const wakeEl = document.querySelector("#wakeTogglePro");
+  el.textContent = "✨ HQ: " + hqStatusText() +
+    " · Lautstärke " + settings.volume +
+    " · Wach: " + (wakeEl && wakeEl.checked ? "an" : "aus");
+}
 function updateHQStatus(){
   const text = hqStatusText();
+  updateProSummary();
   const a = document.querySelector("#hqStatus"), b = document.querySelector("#hqMenuStatus");
   if (a) a.textContent = text;
   const f = document.querySelector("#hqStatusFrei");
@@ -1198,6 +1283,7 @@ function stringFreq(stringIdx, fret){
    damit die Melodie darüber gut zu hören ist. */
 function playChord(name, mode, when, vol){
   if (!ensureAudio()) return;
+  listenIgnoreUntil = Math.max(listenIgnoreUntil, performance.now() + 900);
   const frets = chordFrets(name); if (!frets) return;
   const now = when || audioCtx.currentTime + 0.02;
   const v = vol || 1;
@@ -1228,6 +1314,8 @@ function playMelodyNote(midi, when, durSec){
 /* Dezenter Metronom-Klick */
 function click(when, accent){
   if (!ensureAudio()) return;
+  /* Metronom-Klick nicht als Strum werten (kurz ausblenden) */
+  listenIgnoreUntil = Math.max(listenIgnoreUntil, performance.now() + 70);
   const t = when || audioCtx.currentTime;
   const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
   osc.type = "sine"; osc.frequency.value = accent ? 1560 : 1040;
@@ -1297,9 +1385,20 @@ function showTab(tab){
   $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"));
   $$(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
   settings.tab = tab; store.set("tab", tab);
-  if (tab !== "stimmen") stopMic();                 // Mikrofon nicht weiterlaufen lassen
+  /* Mikrofon nie ungenutzt weiterlaufen lassen: Tuner-Mikro nur im
+     Stimmen-Tab, Lausch-Mikro nur in Trainer/Liedern. */
+  if (tab !== "stimmen" && typeof micMode !== "undefined" && micMode === "tuner") stopMic();
+  if (tab === "stimmen" && typeof micMode !== "undefined" && micMode === "listen") stopMic();
+  if (tab !== "trainer" && tab !== "lieder" &&
+      typeof micMode !== "undefined" && micMode === "listen") stopMic();
   if (tab !== "trainer") stopTrainer();
-  if (tab !== "lieder"){ stopAutoScroll(); if (typeof stopSongPlay === "function") stopSongPlay(false); }
+  if (tab !== "lieder"){
+    stopAutoScroll();
+    if (typeof stopSongPlay === "function") stopSongPlay(false);
+    if (typeof stopSongPractice === "function") stopSongPractice(false);
+  }
+  if ((tab === "trainer" || tab === "lieder") &&
+      typeof refreshListenIdle === "function") refreshListenIdle(tab);
   if (tab !== "frei" && typeof leaveFreeTab === "function") leaveFreeTab();
 }
 $$(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -1319,10 +1418,10 @@ async function applyWakeLock(){
   }catch(e){ /* z. B. Akku-Sparmodus: einfach ohne Wake Lock weiter */ }
 }
 $("#wakeToggle").addEventListener("change", e => {
-  $("#wakeTogglePro").checked = e.target.checked; applyWakeLock();
+  $("#wakeTogglePro").checked = e.target.checked; applyWakeLock(); updateProSummary();
 });
 $("#wakeTogglePro").addEventListener("change", e => {
-  $("#wakeToggle").checked = e.target.checked; applyWakeLock();
+  $("#wakeToggle").checked = e.target.checked; applyWakeLock(); updateProSummary();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && $("#wakeToggle").checked) applyWakeLock();
@@ -1334,6 +1433,7 @@ function setVolume(v){
   $("#volume").value = settings.volume;
   $("#volumePro").value = settings.volume;
   if (masterGain) masterGain.gain.value = settings.volume / 100 * 0.9;
+  updateProSummary();
 }
 $("#volume").addEventListener("input", e => setVolume(e.target.value));
 $("#volumePro").addEventListener("input", e => setVolume(e.target.value));
@@ -1392,6 +1492,8 @@ function setStatus(text, cls){
 
 /* ---------- Stimmen: Mikrofon-Tuner (Autokorrelation) ---------- */
 let micStream = null, micAnalyser = null, micRAF = null, freqHistory = [];
+let micMode = null;            /* "tuner" (Stimmen) | "listen" (👂 Lauschen) */
+let micSource = null, listenAnalyser = null;
 function autocorrelate(buf, sampleRate){
   let rms = 0;
   for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
@@ -1456,7 +1558,7 @@ function updateTuner(freq){
   }
 }
 function tunerLoop(){
-  if (!micAnalyser) return;
+  if (!micAnalyser || micMode !== "tuner") return;
   const buf = new Float32Array(micAnalyser.fftSize);
   micAnalyser.getFloatTimeDomainData(buf);
   const freq = autocorrelate(buf, audioCtx.sampleRate);
@@ -1468,39 +1570,371 @@ function tunerLoop(){
   }
   micRAF = requestAnimationFrame(tunerLoop);
 }
-async function startMic(){
+/* Mikrofon einmal öffnen, zwei Auswertungen:
+   "tuner"  = Stimmen (Autokorrelation, ohne Echo-Unterdrückung)
+   "listen" = 👂 Lauschen (Spektrum/Chroma; Echo-Unterdrückung an,
+              damit Metronom und App-Töne aus dem Lautsprecher
+              nicht als Griff gewertet werden).
+   Rückgabe true = Mikrofon läuft. Fehler werden sichtbar gemeldet. */
+async function ensureMic(mode){
+  if (micStream && micMode === mode) return true;
+  if (micStream) stopMic();                 /* Moduswechsel: frisch öffnen */
   const err = $("#micError"); err.classList.remove("show");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    err.textContent = "Dieses Gerät bzw. dieser Browser gibt kein Mikrofon frei. Du kannst trotzdem mit den Referenzton-Buttons nach Gehör stimmen.";
-    err.classList.add("show"); return;
+    micErrorFor(mode, "Dieses Gerät bzw. dieser Browser gibt kein Mikrofon frei. " +
+      (mode === "tuner"
+        ? "Du kannst trotzdem mit den Referenzton-Buttons nach Gehör stimmen."
+        : "Der Lausch-Modus geht hier leider nicht – Trainer und Lieder gehen auch ohne."));
+    return false;
   }
   try{
     ensureAudio();
     micStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+      audio: mode === "listen"
+        ? { echoCancellation:true, noiseSuppression:false, autoGainControl:false }
+        : { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
     });
-    const src = audioCtx.createMediaStreamSource(micStream);
+    micSource = audioCtx.createMediaStreamSource(micStream);
     micAnalyser = audioCtx.createAnalyser();
     micAnalyser.fftSize = 2048;
-    src.connect(micAnalyser);
+    micSource.connect(micAnalyser);
+    listenAnalyser = audioCtx.createAnalyser();
+    listenAnalyser.fftSize = 8192;          /* feine Frequenzauflösung für Akkorde */
+    listenAnalyser.smoothingTimeConstant = 0.55;
+    micSource.connect(listenAnalyser);
+    micMode = mode;
     freqHistory = [];
-    $("#micBtn").textContent = "⏹ Mikrofon stoppen";
-    setStatus("Saite zupfen …", "");
-    tunerLoop();
+    if (mode === "tuner"){
+      $("#micBtn").textContent = "⏹ Mikrofon stoppen";
+      setStatus("Saite zupfen …", "");
+      tunerLoop();
+    } else {
+      startListenLoop();
+    }
+    return true;
   }catch(e){
-    micStream = null;
-    err.textContent = "Mikrofon-Zugriff wurde abgelehnt oder ist nicht verfügbar. Erlaube den Zugriff in den Browser-Einstellungen für diese Seite – oder stimme mit den Referenzton-Buttons (G, C, E, A) nach Gehör.";
-    err.classList.add("show");
+    micStream = null; micMode = null;
+    micErrorFor(mode, mode === "tuner"
+      ? "Mikrofon-Zugriff wurde abgelehnt oder ist nicht verfügbar. Erlaube den Zugriff in den Browser-Einstellungen für diese Seite – oder stimme mit den Referenzton-Buttons (G, C, E, A) nach Gehör."
+      : "👂 Mikrofon-Zugriff wurde abgelehnt – ohne Mikrofon kann die App den Griff nicht prüfen. Erlaube den Zugriff in den Browser-Einstellungen für diese Seite und schalte Lauschen dann erneut ein.");
+    if (mode === "listen") setListen(false, false);
+    return false;
   }
 }
+function micErrorFor(mode, msg){
+  if (mode === "tuner"){
+    const err = $("#micError");
+    err.textContent = msg; err.classList.add("show");
+  } else {
+    showListenStatus(msg, "wrong");
+    const pt = $("#practiceText");
+    if (pt && $("#panel-lieder").classList.contains("active") &&
+        typeof practice !== "undefined" && practice.running){
+      $("#practiceBox").hidden = false;
+      pt.textContent = msg;
+    }
+  }
+}
+function startMic(){ return ensureMic("tuner"); }
 function stopMic(){
   if (micRAF) cancelAnimationFrame(micRAF);
-  micRAF = null; micAnalyser = null;
+  micRAF = null; micAnalyser = null; listenAnalyser = null; micSource = null;
+  stopListenLoop();
   if (micStream){ micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  micMode = null;
   const btn = $("#micBtn"); if (btn) btn.textContent = "🎙 Mikrofon starten";
   $$(".string-btn").forEach(b => b.classList.remove("perfect"));
 }
-$("#micBtn").addEventListener("click", () => micStream ? stopMic() : startMic());
+$("#micBtn").addEventListener("click", () =>
+  (micStream && micMode === "tuner") ? stopMic() : startMic());
+
+/* =====================================================================
+   👂 Lausch-Modus + ⏸ Warten (wie „Band“ in der Klavier-App)
+   Das Mikrofon hört den gestrummten Akkord, erkennt aus dem Spektrum
+   die Tonklassen (Chroma) und vergleicht sie mit dem gesuchten Griff:
+   „✓ OK“, „✗ gehört: X · gesucht: Y“ oder ehrlich „nicht klar erkannt“.
+   Mit Warten kommt der nächste Akkord (Trainer/Lied) erst nach ✓ OK.
+   ===================================================================== */
+let listenTimer = null;
+let listenTarget = null;       /* { chord, onVerdict(result) } */
+let listenCollect = null;      /* laufende Strum-Auswertung */
+let listenNeedQuiet = false;   /* nach Urteil: erst wieder leise werden */
+let listenPrevRms = 0;
+
+function syncListenToggles(){
+  $$("[data-listen-toggle]").forEach(t => { t.checked = !!settings.listen; });
+  $$("[data-wait-toggle]").forEach(t => { t.checked = !!settings.wait; });
+  const pa = $("#playAlong");
+  if (pa){
+    /* Mitspielender Akkord würde vom Mikrofon gehört -> im Lausch-Modus aus */
+    pa.disabled = !!settings.listen;
+    if (settings.listen) pa.checked = false;
+    pa.title = settings.listen
+      ? "Im Lausch-Modus aus, damit das Mikrofon nur dich hört" : "";
+  }
+  if (typeof updateSongPlayLabel === "function") updateSongPlayLabel();
+}
+function setListen(on, fromUser){
+  settings.listen = !!on; store.set("listen", settings.listen);
+  if (!settings.listen){ settings.wait = false; store.set("wait", false); }
+  syncListenToggles();
+  if (settings.listen){
+    refreshListenIdle();
+    if (fromUser){
+      ensureMic("listen").then(ok => {
+        if (ok) refreshListenIdle();
+      });
+    }
+  } else {
+    if (micMode === "listen") stopMic();
+    if (typeof stopSongPractice === "function") stopSongPractice(false);
+    const el = $("#listenStatus"); if (el) el.hidden = true;
+    const box = $("#practiceBox"); if (box) box.hidden = true;
+  }
+}
+function setWait(on){
+  settings.wait = !!on; store.set("wait", settings.wait);
+  if (settings.wait && !settings.listen) setListen(true, true);
+  syncListenToggles();
+  /* Trainer läuft anders mit/ohne Warten (Takt vs. Schritt für Schritt):
+     sauber stoppen, Start startet dann im gewählten Modus. */
+  if (typeof trainer !== "undefined" && trainer.running){
+    stopTrainer();
+    showListenStatus(settings.wait
+      ? "⏸ Warten an: ▶ Start antippen – der nächste Akkord kommt erst nach ✓ OK."
+      : "⏸ Warten aus: ▶ Start antippen – der Trainer läuft wieder im Takt.", "wait");
+  } else {
+    refreshListenIdle();
+  }
+}
+$$("[data-listen-toggle]").forEach(t =>
+  t.addEventListener("change", e => setListen(e.target.checked, true)));
+$$("[data-wait-toggle]").forEach(t =>
+  t.addEventListener("change", e => setWait(e.target.checked)));
+
+function showListenStatus(text, cls){
+  const el = $("#listenStatus");
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+  el.className = "listen-status" + (cls ? " " + cls : "");
+}
+function setListenTarget(chord, onVerdict){
+  listenTarget = chord ? { chord:chord, onVerdict:onVerdict } : null;
+}
+/* Ruhezustand: auf welchen Griff wird gerade gelauscht? */
+function refreshListenIdle(tab){
+  if (!settings.listen) return;
+  const active = tab ||
+    ($(".panel.active") ? $(".panel.active").id.replace("panel-", "") : "");
+  if (active === "trainer"){
+    if (typeof trainer !== "undefined" && trainer.running) return;
+    const now = $("#chordA").value;
+    setListenTarget(now, result =>
+      showListenStatus(verdictText(result, now), verdictClass(result)));
+    showListenStatus(micMode === "listen"
+      ? "👂 Ich lausche – spiele " + displayChord(now) +
+        " oder tippe ▶ Start." + (settings.wait ? " ⏸ Warten ist an." : "")
+      : "👂 Lauschen an – ▶ Start antippen und Mikrofon erlauben." +
+        (settings.wait ? " ⏸ Warten ist an: nächster Akkord erst nach ✓ OK." : ""), "wait");
+  } else if (active === "lieder"){
+    if (typeof practice !== "undefined" && practice.running) return;
+    if (typeof songPlay === "undefined" || !songPlay.running)
+      $("#songPlayStatus").textContent = micMode === "listen"
+        ? "👂 Ich lausche – ▶ Üben antippen oder einfach den ersten Griff strummen."
+        : "👂 Lauschen an – ▶ Üben antippen und Mikrofon erlauben." +
+          (settings.wait ? " ⏸ Warten ist an: nächster Akkord erst nach ✓ OK." : "");
+    const steps = (typeof songPracticeSteps === "function") ? songPracticeSteps() : [];
+    const first = steps.length ? steps[0].chord : null;
+    if (first) setListenTarget(first, result => {
+      const box = $("#practiceBox");
+      box.hidden = false;
+      box.className = "practice-box " + verdictClass(result);
+      $("#practiceDiagram").innerHTML = chordDiagram(first, 84);
+      $("#practiceText").textContent = verdictText(result, first) +
+        " – ▶ Üben antippen für das ganze Lied.";
+    });
+  }
+}
+function verdictClass(result){
+  return result.verdict === "ok" ? "ok" : result.verdict === "wrong" ? "wrong" : "wait";
+}
+function verdictText(result, target){
+  const t = displayChord(target);
+  if (result.verdict === "ok") return "✓ OK! " + t + " sauber gegriffen.";
+  if (result.verdict === "wrong")
+    return "✗ Nicht ganz – gehört: " +
+      (result.heard ? displayChord(result.heard) : "anderer Griff") +
+      " · gesucht: " + t + ". Nochmal!";
+  return "👂 Nicht klar erkannt – gesucht: " + t +
+    ". Kräftig strummen, Handy näher an die Ukulele" +
+    (result.missing && result.missing.length
+      ? " (es fehlt: " + result.missing.join(", ") + ")" : "") + ".";
+}
+/* Kurzer Rückmelde-Ton: ✓ hell, ✗ tief. Das Mikrofon blendet ihn aus. */
+function playFeedback(ok){
+  if (!ensureAudio()) return;
+  listenIgnoreUntil = performance.now() + 750;
+  const t = audioCtx.currentTime + 0.02;
+  const notes = ok ? [880, 1318.5] : [196];
+  notes.forEach((f, i) => {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = ok ? "sine" : "square";
+    osc.frequency.value = f;
+    const at = t + i * 0.11;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(ok ? 0.16 : 0.07, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, at + (ok ? 0.32 : 0.24));
+    osc.connect(g); g.connect(masterGain);
+    osc.start(at); osc.stop(at + 0.4);
+  });
+}
+
+/* === Akkord-Erkennung (reine Funktionen, ohne DOM) === */
+/* Tonklassen-Energie aus dem Spektrum: Grundton + Oktave (gleiche
+   Tonklasse). Die Quinte (3. Oberton) bleibt draußen, sie würde
+   fremde Tonklassen vortäuschen. */
+function chromaFromSpectrum(db, sampleRate, fftSize){
+  const chroma = new Array(12).fill(0);
+  const binHz = sampleRate / fftSize;
+  for (let midi = 57; midi <= 84; midi++){
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    let mag = 0;
+    [1, 2].forEach((h, hi) => {
+      const bin = Math.round(f * h / binHz);
+      let m = 0;
+      for (let b = bin - 1; b <= bin + 1; b++){
+        if (b >= 0 && b < db.length){
+          const v = Math.pow(10, db[b] / 20);
+          if (v > m) m = v;
+        }
+      }
+      mag += m * (hi ? 0.45 : 1);
+    });
+    chroma[midi % 12] += mag;
+  }
+  const sum = chroma.reduce((a, b) => a + b, 0);
+  if (sum > 0) for (let i = 0; i < 12; i++) chroma[i] /= sum;
+  return chroma;
+}
+function chordPitchClasses(name){
+  const frets = chordFrets(name); if (!frets) return [];
+  const open = [67, 60, 64, 69];                 /* G4 C4 E4 A4 */
+  return Array.from(new Set(frets.map((f, i) => (open[i] + f) % 12)));
+}
+function chordRootPc(name){
+  const m = name.match(/^([A-G]#?)/);
+  return m ? ROOTS.indexOf(m[1]) : -1;
+}
+/* Urteil: ok | wrong (mit gehörtem Akkord) | unclear (ehrlich unsicher) */
+function evaluateChroma(chroma, targetName){
+  const maxPc = Math.max.apply(null, chroma);
+  const present = pc => chroma[pc] >= 0.07 && chroma[pc] >= 0.22 * maxPc;
+  function score(name){
+    const pcs = chordPitchClasses(name);
+    const share = pcs.reduce((a, pc) => a + chroma[pc], 0);
+    const covered = pcs.filter(present).length;
+    return { name:name, pcs:pcs, share:share, covered:covered,
+             value:share - (pcs.length - covered) * 0.12 };
+  }
+  const target = score(targetName);
+  let best = null;
+  Object.keys(CHORD_SHAPES).forEach(name => {
+    const sc = score(name);
+    if (!best || sc.value > best.value + 0.001) best = sc;
+  });
+  const missing = target.pcs.filter(pc => !present(pc))
+    .map(pc => displayChord(ROOTS[pc]));
+  const base = { heard:best && best.name !== targetName ? best.name : null,
+                 targetShare:target.share, missing:missing, maxPcShare:maxPc };
+  /* Fast nur eine Tonklasse = einzelne Saite oder Klick, kein Akkord */
+  if (maxPc > 0.68) return Object.assign(base, { verdict:"unclear" });
+  /* Ein anderer Akkord passt deutlich besser (z. B. G7 statt G) */
+  if (best.name !== targetName && best.covered === best.pcs.length &&
+      best.share >= 0.85 && best.share > target.share + 0.15)
+    return Object.assign(base, { verdict:"wrong" });
+  if (target.share >= 0.58 && target.covered === target.pcs.length &&
+      chroma[chordRootPc(targetName)] >= 0.07)
+    return Object.assign(base, { verdict:"ok", heard:null });
+  if (best.name !== targetName && best.covered === best.pcs.length &&
+      best.share >= 0.60)
+    return Object.assign(base, { verdict:"wrong" });
+  const presentCount = chroma.filter((v, pc) => present(pc)).length;
+  if (target.share < 0.42 && presentCount >= 3)
+    return Object.assign(base, { verdict:"wrong",
+      heard:best.share >= 0.5 ? best.name : null });
+  return Object.assign(base, { verdict:"unclear" });
+}
+/* === Akkord-Erkennung Ende === */
+
+function startListenLoop(){
+  stopListenLoop();
+  listenCollect = null; listenNeedQuiet = false; listenPrevRms = 0;
+  listenTimer = setInterval(listenTick, 80);
+}
+function stopListenLoop(){
+  if (listenTimer) clearInterval(listenTimer);
+  listenTimer = null; listenCollect = null;
+}
+function listenTick(){
+  if (micMode !== "listen" || !listenAnalyser || !audioCtx) return;
+  const buf = new Float32Array(listenAnalyser.fftSize);
+  listenAnalyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+  const rms = Math.sqrt(sum / buf.length);
+  const now = performance.now();
+  const prev = listenPrevRms;
+  listenPrevRms = rms;
+  if (now < listenIgnoreUntil) return;            /* App-Töne/Klicks ausblenden */
+  if (listenNeedQuiet){
+    /* Ausklingender Akkord darf nicht doppelt zählen: erst leise
+       werden oder ein deutlich neuer, lauterer Anschlag. */
+    if (rms < 0.008) listenNeedQuiet = false;
+    else if (rms > 0.03 && rms > prev * 2.2) listenNeedQuiet = false;
+    else return;
+  }
+  if (!listenCollect){
+    /* Neuer Anschlag: laut und deutlich lauter als eben */
+    if (rms > 0.02 && (prev < 0.013 || rms > prev * 1.7)){
+      listenCollect = { start:now, peak:rms, chroma:new Array(12).fill(0), frames:0 };
+      listenCollectFrame(rms);
+    }
+    return;
+  }
+  listenCollect.peak = Math.max(listenCollect.peak, rms);
+  listenCollectFrame(rms);
+  const dur = now - listenCollect.start;
+  /* Strum ist durch (alle Saiten da) und klingt ab – oder Zeit um */
+  if ((dur >= 260 && rms < listenCollect.peak * 0.32) || dur >= 700)
+    finishListenCollect();
+}
+function listenCollectFrame(rms){
+  const db = new Float32Array(listenAnalyser.frequencyBinCount);
+  listenAnalyser.getFloatFrequencyData(db);
+  const chroma = chromaFromSpectrum(db, audioCtx.sampleRate, listenAnalyser.fftSize);
+  for (let i = 0; i < 12; i++)
+    listenCollect.chroma[i] += chroma[i] * Math.max(rms, 0.004);
+  listenCollect.frames++;
+}
+function finishListenCollect(){
+  const collect = listenCollect;
+  listenCollect = null;
+  listenNeedQuiet = true;
+  if (!collect || !listenTarget) return;
+  const total = collect.chroma.reduce((a, b) => a + b, 0);
+  if (!(total > 0)) return;
+  const chroma = collect.chroma.map(v => v / total);
+  const result = evaluateChroma(chroma, listenTarget.chord);
+  result.peakRms = collect.peak;
+  /* Leises Einzelgeräusch (z. B. Metronom-Klick aus dem Lautsprecher):
+     still ignorieren statt „nicht klar erkannt“ zu melden. */
+  if (result.verdict === "unclear" && result.maxPcShare > 0.68 &&
+      collect.peak < 0.045) return;
+  if (result.verdict !== "unclear") playFeedback(result.verdict === "ok");
+  else listenIgnoreUntil = performance.now() + 350;
+  if (listenTarget.onVerdict) listenTarget.onVerdict(result);
+}
 
 /* ---------- Trainer: Akkordwechsel + Strumming ---------- */
 const PATTERNS = {
@@ -1513,7 +1947,9 @@ const PATTERNS = {
   halbe:      { label:"Ruhig ↓ – ↓ –", steps:["↓","–","↓","–"], perBeat:1,
                 counts:["1","2","3","4"] }
 };
-let trainer = { running:false, timer:null, step:0, bar:0, countIn:0, nextTime:0 };
+let trainer = { running:false, timer:null, step:0, bar:0, countIn:0, nextTime:0,
+  waiting:false, advanceTimer:null, okCount:0, wrongCount:0, barCount:0,
+  barDone:false };
 
 function fillChordSelect(sel, value){
   sel.innerHTML = TRAINER_CHORDS.map(c =>
@@ -1532,6 +1968,9 @@ function renderStrumStrip(activeStep){
     '<div class="strum-step' + (i === activeStep ? " on" : "") + '">' +
     '<span class="arrow-sym">' + s + '</span><span class="count">' + p.counts[i] + '</span></div>').join("");
 }
+function trainerNowChord(){
+  return trainer.bar % 2 === 0 ? $("#chordA").value : $("#chordB").value;
+}
 function renderStage(){
   const a = $("#chordA").value, b = $("#chordB").value;
   const now = trainer.bar % 2 === 0 ? a : b;
@@ -1540,12 +1979,14 @@ function renderStage(){
   $("#nextName").textContent = displayChord(next);
   $("#nowDiagram").innerHTML = chordDiagram(now, 132);
   $("#nextDiagram").innerHTML = chordDiagram(next, 96);
+  const nowBox = document.querySelector(".stage .now");
+  if (nowBox) nowBox.classList.remove("ok", "wrong");
 }
 function renderBeatDots(beat){
   $$("#beatDots .beat-dot").forEach((d, i) => d.classList.toggle("on", i === beat));
 }
-$("#chordA").addEventListener("change", e => { settings.chordA = e.target.value; store.set("chordA", settings.chordA); trainer.bar = 0; renderStage(); });
-$("#chordB").addEventListener("change", e => { settings.chordB = e.target.value; store.set("chordB", settings.chordB); trainer.bar = 0; renderStage(); });
+$("#chordA").addEventListener("change", e => { settings.chordA = e.target.value; store.set("chordA", settings.chordA); trainer.bar = 0; renderStage(); refreshListenIdle("trainer"); });
+$("#chordB").addEventListener("change", e => { settings.chordB = e.target.value; store.set("chordB", settings.chordB); trainer.bar = 0; renderStage(); refreshListenIdle("trainer"); });
 $("#bpm").addEventListener("input", e => {
   settings.bpm = Number(e.target.value); store.set("bpm", settings.bpm);
   $("#bpmVal").textContent = settings.bpm;
@@ -1570,8 +2011,18 @@ function trainerTick(){
     $("#countIn").textContent = "";
     const p = currentPattern();
     const stepInBar = trainer.step % p.steps.length;
-    if (stepInBar === 0 && trainer.step > 0) trainer.bar++;
-    if (stepInBar === 0) renderStage();
+    if (stepInBar === 0 && trainer.step > 0){
+      trainer.bar++;
+      if (settings.listen){
+        trainer.barCount++;
+        if (trainer.barDone) trainer.okCount++;
+      }
+      trainer.barDone = false;
+    }
+    if (stepInBar === 0){
+      renderStage();
+      if (settings.listen) setListenTarget(trainerNowChord(), trainerVerdict);
+    }
     renderStrumStrip(stepInBar);
     const beat = Math.floor(stepInBar / p.perBeat);
     renderBeatDots(beat);
@@ -1589,21 +2040,88 @@ function trainerTick(){
   const delay = Math.max(10, trainer.nextTime - performance.now());
   trainer.timer = setTimeout(trainerTick, delay);
 }
-function startTrainer(){
+function trainerScoreText(){
+  return " (✓ " + trainer.okCount + " · ✗ " + trainer.wrongCount + ")";
+}
+function trainerPrompt(){
+  const now = trainerNowChord();
+  renderStage();
+  setListenTarget(now, trainerVerdict);
+  showListenStatus("⏸ Spiele " + displayChord(now) + " – ich warte, bis der Griff OK ist." +
+    trainerScoreText(), "wait");
+}
+function trainerVerdict(result){
+  const now = trainerNowChord();
+  const nowBox = document.querySelector(".stage .now");
+  if (trainer.waiting){
+    if (result.verdict === "ok"){
+      trainer.okCount++;
+      if (nowBox){ nowBox.classList.remove("wrong"); nowBox.classList.add("ok"); }
+      showListenStatus(verdictText(result, now) + " Weiter geht's …" +
+        trainerScoreText(), "ok");
+      setListenTarget(null);              /* bis zum nächsten Griff nichts werten */
+      trainer.advanceTimer = setTimeout(() => {
+        if (!trainer.running || !trainer.waiting) return;
+        trainer.bar++;
+        trainerPrompt();
+      }, 900);
+    } else {
+      if (result.verdict === "wrong") trainer.wrongCount++;
+      if (nowBox){ nowBox.classList.remove("ok"); nowBox.classList.add("wrong"); }
+      showListenStatus(verdictText(result, now) + trainerScoreText(),
+        verdictClass(result));
+    }
+    return;
+  }
+  if (!trainer.running) return;
+  /* Lauschen ohne Warten: Takt läuft weiter, Urteil nur anzeigen.
+     Ein ✓ im Takt zählt, danach darf man weiter strummen. */
+  if (result.verdict === "ok"){
+    if (!trainer.barDone){
+      trainer.barDone = true;
+      if (nowBox){ nowBox.classList.remove("wrong"); nowBox.classList.add("ok"); }
+      showListenStatus(verdictText(result, now) +
+        " (✓ " + (trainer.okCount + 1) + " von " + (trainer.barCount + 1) + " Takten)", "ok");
+    }
+  } else if (!trainer.barDone){
+    if (nowBox) nowBox.classList.toggle("wrong", result.verdict === "wrong");
+    showListenStatus(verdictText(result, now), verdictClass(result));
+  }
+}
+async function startTrainer(){
   ensureAudio();
-  trainer = { running:true, timer:null, step:0, bar:0, countIn:4, nextTime:performance.now() };
+  if (settings.listen){
+    const ok = await ensureMic("listen");
+    if (!ok) return;                       /* Fehler steht schon in der Anzeige */
+  }
+  trainer = { running:true, timer:null, step:0, bar:0,
+    countIn: settings.listen && settings.wait ? 0 : 4,
+    nextTime:performance.now(),
+    waiting: !!(settings.listen && settings.wait),
+    advanceTimer:null, okCount:0, wrongCount:0, barCount:0, barDone:false };
   renderStage(); renderStrumStrip(-1);
   $("#trainerBtn").textContent = "⏹ Stopp";
-  trainerTick();
+  if (trainer.waiting){
+    $("#countIn").textContent = "";
+    renderBeatDots(-1);
+    trainerPrompt();                       /* kein Takt: erst OK, dann weiter */
+  } else {
+    if (settings.listen)
+      showListenStatus("👂 Ich lausche – spiele jeden Akkord im Takt mit.", "wait");
+    trainerTick();
+  }
 }
 function stopTrainer(){
   if (!trainer.running) return;
   trainer.running = false;
+  trainer.waiting = false;
   if (trainer.timer) clearTimeout(trainer.timer);
+  if (trainer.advanceTimer) clearTimeout(trainer.advanceTimer);
   $("#trainerBtn").textContent = "▶ Start";
   $("#countIn").textContent = "";
   renderStrumStrip(-1); renderBeatDots(-1);
   trainer.bar = 0; renderStage();
+  refreshListenIdle("trainer");
 }
 $("#trainerBtn").addEventListener("click", () => trainer.running ? stopTrainer() : startTrainer());
 
@@ -1825,13 +2343,14 @@ $$("#songList .chip").forEach(chip => chip.addEventListener("click", () => {
   songIdx = Number(chip.dataset.song); customSong = null; transpose = 0;
   $("#transposeVal").textContent = "0";
   settings.song = songIdx; store.set("song", songIdx);
-  stopAutoScroll(); stopSongPlay(false); applySongDefaults(); renderSong();
+  stopAutoScroll(); stopSongPlay(false); stopSongPractice(false);
+  applySongDefaults(); renderSong(); refreshListenIdle("lieder");
 }));
 function setTranspose(delta){
   transpose = Math.max(-6, Math.min(6, transpose + delta));
   $("#transposeVal").textContent = (transpose > 0 ? "+" : "") + transpose;
-  stopSongPlay(false);
-  renderSong();
+  stopSongPlay(false); stopSongPractice(false);
+  renderSong(); refreshListenIdle("lieder");
 }
 $("#transposeUp").addEventListener("click", () => setTranspose(1));
 $("#transposeDown").addEventListener("click", () => setTranspose(-1));
@@ -1984,7 +2503,7 @@ function startSongPlay(){
   const built = buildSongEvents(song);
   songPlay = { running:true, timer:null, timeouts:[], events:built.events, idx:0,
     startAt:0, totalBeats:built.totalBeats, beatDur:60 / settings.songBpm };
-  $("#songPlayBtn").textContent = "⏹ Stopp";
+  updateSongPlayLabel();
   /* Vorzähler in der Taktart des Lieds (3/4 und 6/8 zählen 3, 4/4 zählt 4) */
   const countBeats = song.beats;
   const t0 = audioCtx.currentTime + 0.08;
@@ -2003,7 +2522,7 @@ function stopSongPlay(finished){
   (songPlay.timeouts || []).forEach(clearTimeout);
   const was = songPlay.running;
   songPlay.running = false;
-  $("#songPlayBtn").textContent = "▶ Lied vorspielen";
+  updateSongPlayLabel();
   $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
   if (was) $("#songPlayStatus").textContent = finished ? "✓ Fertig – nochmal?" : "";
 }
@@ -2017,7 +2536,147 @@ function applySongDefaults(){
   $("#songBpmVal").textContent = settings.songBpm + " BPM";
   $("#songPattern").value = settings.songPattern;
 }
-$("#songPlayBtn").addEventListener("click", () => songPlay.running ? stopSongPlay(false) : startSongPlay());
+/* ---------- 👂 Lied üben mit Lauschen + ⏸ Warten ----------
+   Schritt für Schritt durch die Akkordfolge des Lieds: Das Mikrofon
+   prüft jeden Griff. Mit Warten (wie Band in der Klavier-App) kommt
+   der nächste Akkord erst nach ✓ OK; ohne Warten geht es nach einer
+   Weile auch so weiter (verpasster Schritt zählt als ✗). */
+let practice = { running:false, steps:[], idx:0, ok:0, wrong:0,
+                 timer:null, advanceTimer:null };
+function songPracticeSteps(){
+  const song = activeSong();
+  const steps = [];
+  song.bars.forEach(bar => {
+    const barBeats = bar.beats || song.beats;
+    barChords(bar, barBeats).forEach(seg => {
+      const last = steps[steps.length - 1];
+      if (last && last.chord === seg.name) last.dur += seg.dur;  /* gleicher Griff: ein Schritt */
+      else steps.push({ chord:seg.name, seq:bar.seq, dur:seg.dur });
+    });
+  });
+  return steps;
+}
+function updateSongPlayLabel(){
+  const btn = $("#songPlayBtn"); if (!btn) return;
+  btn.textContent = practice.running ? "⏹ Üben stoppen"
+    : songPlay.running ? "⏹ Stopp"
+    : settings.listen ? (settings.wait ? "⏸ Schritt für Schritt üben" : "👂 Üben mit Lauschen")
+    : "▶ Lied vorspielen";
+}
+function practiceScoreText(){
+  return " (✓ " + practice.ok + " · ✗ " + practice.wrong + ")";
+}
+function practicePrompt(){
+  const step = practice.steps[practice.idx];
+  if (!step){ finishSongPractice(); return; }
+  highlightSongChord(step.seq);
+  const box = $("#practiceBox");
+  box.hidden = false;
+  box.className = "practice-box";
+  $("#practiceDiagram").innerHTML = chordDiagram(step.chord, 84);
+  $("#practiceSkip").hidden = false;
+  $("#practiceText").textContent =
+    (settings.wait ? "⏸ Schritt " : "👂 Schritt ") +
+    (practice.idx + 1) + "/" + practice.steps.length + ": Spiele " +
+    displayChord(step.chord) +
+    (settings.wait ? " – ich warte, bis der Griff OK ist." : ".") +
+    practiceScoreText();
+  setListenTarget(step.chord, practiceVerdict);
+  if (practice.timer) clearTimeout(practice.timer);
+  if (!settings.wait){
+    /* Ohne Warten: nach einer Weile geht es auch ohne OK weiter */
+    const beatDur = 60 / settings.songBpm;
+    const ms = Math.max(4000, Math.min(12000, step.dur * beatDur * 2000));
+    practice.timer = setTimeout(() => {
+      if (!practice.running) return;
+      practice.wrong++;
+      practice.idx++;
+      const next = practice.steps[practice.idx];
+      if (next) practicePrompt();
+      else finishSongPractice();
+      if (next)
+        $("#practiceText").textContent = "⏭ Weiter ohne OK – jetzt " +
+          displayChord(next.chord) + " spielen." + practiceScoreText();
+    }, ms);
+  }
+}
+function practiceVerdict(result){
+  if (!practice.running) return;
+  const step = practice.steps[practice.idx];
+  if (!step) return;
+  const box = $("#practiceBox");
+  if (result.verdict === "ok"){
+    practice.ok++;
+    if (practice.timer) clearTimeout(practice.timer);
+    box.className = "practice-box ok";
+    $("#practiceText").textContent = verdictText(result, step.chord) +
+      " Weiter geht's …" + practiceScoreText();
+    setListenTarget(null);
+    practice.advanceTimer = setTimeout(() => {
+      if (!practice.running) return;
+      practice.idx++;
+      practicePrompt();
+    }, 900);
+  } else {
+    if (result.verdict === "wrong") practice.wrong++;
+    box.className = "practice-box " + verdictClass(result);
+    $("#practiceText").textContent = verdictText(result, step.chord) +
+      practiceScoreText();
+  }
+}
+async function startSongPractice(){
+  ensureAudio(); if (!audioCtx) return;
+  const ok = await ensureMic("listen");
+  if (!ok) return;                         /* Fehler steht schon in der Anzeige */
+  stopSongPlay(false); stopAutoScroll();
+  practice = { running:true, steps:songPracticeSteps(), idx:0, ok:0, wrong:0,
+               timer:null, advanceTimer:null };
+  $("#songPlayStatus").textContent = settings.wait
+    ? "⏸ Warten an: nächster Akkord erst nach ✓ OK."
+    : "👂 Lauschen an: jeder Griff wird geprüft.";
+  updateSongPlayLabel();
+  practicePrompt();
+}
+function finishSongPractice(){
+  practice.running = false;
+  if (practice.timer) clearTimeout(practice.timer);
+  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+  $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
+  const box = $("#practiceBox");
+  box.hidden = false;
+  box.className = "practice-box ok";
+  $("#practiceDiagram").innerHTML = "";
+  $("#practiceSkip").hidden = true;
+  $("#practiceText").textContent = "✓ Lied geschafft!" + practiceScoreText() +
+    " Nochmal? ▶ Üben antippen.";
+  $("#songPlayStatus").textContent = "";
+  updateSongPlayLabel();
+  refreshListenIdle("lieder");
+}
+function stopSongPractice(finished){
+  if (!practice.running) return;
+  practice.running = false;
+  if (practice.timer) clearTimeout(practice.timer);
+  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+  $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
+  $("#practiceBox").hidden = true;
+  $("#songPlayStatus").textContent = finished ? "" : "Üben gestoppt.";
+  updateSongPlayLabel();
+}
+$("#practiceSkip").addEventListener("click", () => {
+  if (!practice.running) return;
+  if (practice.timer) clearTimeout(practice.timer);
+  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+  practice.wrong++;
+  practice.idx++;
+  practicePrompt();
+});
+$("#songPlayBtn").addEventListener("click", () => {
+  if (practice.running) stopSongPractice(false);
+  else if (songPlay.running) stopSongPlay(false);
+  else if (settings.listen) startSongPractice();
+  else startSongPlay();
+});
 $("#songBpm").addEventListener("input", e => {
   settings.songBpm = Number(e.target.value); store.set("songBpm", settings.songBpm);
   $("#songBpmVal").textContent = settings.songBpm + " BPM";
@@ -2296,6 +2955,7 @@ function renderArchive(){
 function loadArchiveSong(song, autoplay){
   if (!song) return;
   customSong = song; transpose = 0;
+  stopSongPractice(false);
   $("#transposeVal").textContent = "0";
   applySongDefaults(); renderSong(); showTab("lieder");
   $("#songPlayStatus").textContent = "📂 Aus dem Archiv geladen: " + song.title;
@@ -2903,8 +3563,25 @@ function isStandalone(){
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
          window.navigator.standalone === true;
 }
+function isSamsungBrowser(){
+  return /SamsungBrowser/.test(navigator.userAgent || "");
+}
 function installInstructions(){
   const ua = navigator.userAgent || "";
+  if (isSamsungBrowser())
+    return "<strong>Als App installieren (Samsung Internet):</strong> " +
+      "Samsung Internet zeigt keinen Installationsdialog an – das ist normal, " +
+      "der Knopf hier kann ihn nicht öffnen. So geht es trotzdem: unten rechts " +
+      "unten rechts auf das Menü <strong>⋮</strong> tippen → <strong>„Seite hinzufügen zu“</strong> → " +
+      "<strong>„Startbildschirm“</strong> → „Hinzufügen“. Danach startet die Ukulele-App " +
+      "vom Startbildschirm im Vollbild und geht auch offline. " +
+      "Alternativ diese Seite in <strong>Chrome</strong> öffnen und dort oben rechts " +
+      "⋮ → „App installieren“ tippen.";
+  if (/Android/.test(ua) && !/Chrome/.test(ua))
+    return "<strong>Als App installieren (Android):</strong> In Chrome oben rechts auf ⋮ tippen → " +
+      "„App installieren“ bzw. „Zum Startbildschirm hinzufügen“. " +
+      "In Samsung Internet: Menü ⋮ unten rechts → „Seite hinzufügen zu“ → „Startbildschirm“. " +
+      "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
   const ios = /iPhone|iPad|iPod/.test(ua) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios)
@@ -2912,12 +3589,15 @@ function installInstructions(){
       "Teilen-Symbol tippen → „Zum Home-Bildschirm“ → „Hinzufügen“. " +
       "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
   if (/Android/.test(ua))
-    return "<strong>Als App installieren (Android):</strong> In Chrome oben rechts auf ⋮ tippen → " +
-      "„App installieren“ bzw. „Zum Startbildschirm hinzufügen“. " +
+    return "<strong>Als App installieren (Android):</strong> In <strong>Chrome</strong> oben rechts " +
+      "auf ⋮ tippen → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. " +
+      "In <strong>Samsung Internet</strong> gibt es keinen Installationsdialog: unten rechts " +
+      "Menü ⋮ → „Seite hinzufügen zu“ → „Startbildschirm“ → „Hinzufügen“. " +
       "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
-  return "<strong>Als App installieren:</strong> Im Browser-Menü „App installieren“ bzw. " +
-    "„Zum Startbildschirm hinzufügen“ wählen (Chrome/Edge: ⋮ bzw. Installieren-Symbol " +
-    "in der Adressleiste; Safari: Teilen → „Zum Home-Bildschirm“). " +
+  return "<strong>Als App installieren:</strong> In <strong>Chrome</strong> (Android): oben rechts " +
+    "⋮ → „App installieren“. In <strong>Samsung Internet</strong> gibt es keinen " +
+    "Installationsdialog: unten rechts Menü ⋮ → „Seite hinzufügen zu“ → „Startbildschirm“ " +
+    "→ „Hinzufügen“. Safari (iPhone/iPad): Teilen → „Zum Home-Bildschirm“. " +
     "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
 }
 function setInstallStatus(msg){
@@ -2925,10 +3605,19 @@ function setInstallStatus(msg){
   if (el) el.textContent = msg;
 }
 function updateInstallStatus(){
+  const menuBtn = $("#menuInstallBtn");
+  if (menuBtn && !appInstalled && !isStandalone() && !installPrompt)
+    menuBtn.textContent = isSamsungBrowser()
+      ? "📲 Anleitung: zum Startbildschirm" : "📲 App installieren";
   if (appInstalled || isStandalone())
     setInstallStatus("Status: ✓ Als App installiert – sie startet vom Startbildschirm im Vollbild.");
   else if (installPrompt)
     setInstallStatus("Status: Installationsdialog verfügbar ✓ – auf „Jetzt installieren“ tippen.");
+  else if (isSamsungBrowser())
+    setInstallStatus("Status: Samsung Internet bietet keinen Installationsdialog an " +
+      "(kein Fehler der App). Über ⋮ (unten rechts) → „Seite hinzufügen zu“ → „Startbildschirm“ " +
+      "wird sie trotzdem als App abgelegt. Oder in Chrome öffnen: dort gibt es " +
+      "⋮ → „App installieren“.");
   else
     setInstallStatus("Status: Der Browser bietet hier keinen Installationsdialog an – " +
       "bitte die Anleitung oben nutzen. Falls die App in einer anderen App geöffnet ist, " +
@@ -2989,7 +3678,9 @@ async function runInstall(){
   /* 3) Kein Dialog vom Browser: Anleitung öffnen + Status anzeigen */
   $("#installHint").innerHTML = installInstructions();
   openMenu();
-  showToast("📲 Kein Dialog vom Browser – Anleitung geöffnet");
+  showToast(isSamsungBrowser()
+    ? "📲 Samsung Internet: ⋮ → Seite hinzufügen zu → Startbildschirm"
+    : "📲 Kein Dialog vom Browser – Anleitung geöffnet");
   const hint = $("#installHint");
   if (hint) hint.scrollIntoView({ block:"nearest" });
 }
@@ -3055,7 +3746,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjcgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY3IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjggwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY4IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
@@ -3072,6 +3763,8 @@ applySongDefaults();
 renderStage();
 renderStrumStrip(-1);
 renderSong();
+syncListenToggles();
+updateProSummary();
 showTab(["frei","stimmen","akkorde","trainer","lieder","archiv"].includes(settings.tab) ? settings.tab : "frei");
 if (settings.wake) applyWakeLock();
 </script>
