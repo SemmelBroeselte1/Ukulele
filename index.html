@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v12 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v13 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -219,7 +219,59 @@
   .start-btn{min-width:190px; min-height:60px; font-size:1.2rem; border-radius:16px}
 
   /* ---------- Lieder ---------- */
-  .song-list{display:flex; flex-wrap:wrap; gap:9px; margin-bottom:16px}
+  /* Titel-Pille mit Dropdown + Suche (wie in der Klavier-App):
+     Pille zeigt das aktuelle Lied, Antippen öffnet die Gruppenliste. */
+  .song-picker{position:relative; margin-bottom:12px}
+  .song-pill{
+    width:100%; display:flex; align-items:center; gap:11px; text-align:left;
+    min-height:58px; padding:8px 16px; border-radius:999px;
+    border:2px solid var(--accent); background:var(--accent-soft);
+    color:var(--ink); box-shadow:var(--shadow);
+  }
+  .song-pill:active{transform:scale(.995)}
+  .sp-ico{flex:none; font-size:1.3rem}
+  .sp-main{flex:1; min-width:0}
+  .sp-title{display:block; font-weight:800; font-size:1.14rem; line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sp-sub{display:block; color:var(--muted); font-weight:650; font-size:.85rem; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sp-chev{flex:none; font-size:1.15rem; font-weight:800; color:var(--wood-dark);
+    transition:transform .2s}
+  .song-picker.open .sp-chev{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){ .sp-chev{transition:none} }
+  .song-menu{
+    margin-top:8px; background:var(--card); border:1px solid var(--accent);
+    border-radius:18px; box-shadow:var(--shadow); padding:12px;
+  }
+  .song-menu[hidden]{display:none}
+  .song-search{
+    width:100%; min-height:48px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card2); color:var(--ink); font:inherit; font-weight:650;
+    padding:8px 13px;
+  }
+  .song-menu-list{
+    position:relative; max-height:min(52vh,440px); overflow-y:auto;
+    overscroll-behavior:contain; margin-top:6px; padding-right:2px;
+    scrollbar-width:thin; -webkit-overflow-scrolling:touch;
+  }
+  .song-menu-list .song-group-label{margin:12px 4px 5px}
+  .song-menu-list .song-group-label:first-child{margin-top:6px}
+  .song-item{
+    width:100%; display:flex; align-items:center; gap:10px; text-align:left;
+    min-height:54px; padding:8px 11px; border-radius:13px;
+    border:1px solid transparent; background:none; color:var(--ink);
+  }
+  .song-item:hover,.song-item:focus-visible{background:var(--card2)}
+  .song-item.current{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .si-main{flex:1; min-width:0}
+  .si-title{display:block; font-weight:800; font-size:1.02rem; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .si-meta{display:block; color:var(--muted); font-size:.84rem; line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .song-item.current .si-meta{color:var(--accent-ink); opacity:.88}
+  .si-check{flex:none; width:1.25em; text-align:center; font-weight:900}
+  .song-menu-empty{color:var(--muted); line-height:1.55; padding:10px 11px 6px}
+  .song-menu-empty .btn{margin-top:8px; min-height:46px}
   .song-controls{display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; margin-bottom:14px}
   .control-group{display:flex; align-items:center; gap:9px}
   .control-group .cg-label{font-weight:700}
@@ -607,7 +659,11 @@
     .trainer-actions{margin-top:12px}
     .start-btn{min-height:54px}
     /* Lieder: Bedienelemente kompakt, Textfenster fuellt den Rest */
-    .song-list{margin-bottom:10px; gap:7px}
+    .song-picker{margin-bottom:9px}
+    .song-pill{min-height:52px; padding:6px 14px}
+    .sp-title{font-size:1.04rem}
+    .song-menu{padding:10px}
+    .song-menu-list{max-height:48vh}
     .chip{min-height:42px; padding:7px 13px; font-size:.92rem}
     .song-controls{gap:8px 14px; margin-bottom:8px}
     .song-play-status{margin:0 0 6px}
@@ -641,7 +697,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v12">v12</span></div>
+        <span class="version-pill" data-version title="Version v13">v13</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -859,18 +915,34 @@
     <p class="lead"><strong>Mitspielen:</strong> Der Griff, den du jetzt spielen musst, steht groß da,
       der nächste kleiner daneben – und der Text darunter, mit markiertem Akkordwechsel.
       Weihnachtslieder mit Text, dazu Bryan Adams Top 5 nur als Akkordfolgen ohne Text.</p>
-    <div class="song-list" id="songList"></div>
+    <div class="song-picker" id="songPicker">
+      <button type="button" class="song-pill" id="songPill"
+        aria-haspopup="listbox" aria-expanded="false" aria-controls="songMenu"
+        aria-label="Lied auswählen">
+        <span class="sp-ico" aria-hidden="true">🎵</span>
+        <span class="sp-main">
+          <span class="sp-title" id="songPillTitle">Lied wählen</span>
+          <span class="sp-sub" id="songPillSub">Antippen für alle Lieder</span>
+        </span>
+        <span class="sp-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="song-menu" id="songMenu" hidden>
+        <input class="song-search" id="songSearch" type="search"
+          placeholder="🔍 Lied suchen …" aria-label="Lied suchen" autocomplete="off">
+        <div class="song-menu-list" id="songMenuList" role="listbox" aria-label="Lieder"></div>
+      </div>
+    </div>
 
     <div class="playalong" id="playAlongBox">
       <div class="pa-head">
-        <span class="pa-title">🎵 Mitspielen</span>
+        <span class="pa-title" id="paTitle">🎵 Mitspielen</span>
         <span class="pa-meta" id="paMeta"></span>
       </div>
       <div class="pa-progress" aria-hidden="true"><div class="pa-progress-fill" id="paProgressFill"></div></div>
       <div class="pa-strip" id="paStrip" aria-label="Alle Griffe im Lied – die Leiste scrollt mit, aktueller und nächster Griff sind markiert"></div>
       <div class="pa-stage">
         <div class="pa-now">
-          <div class="pa-label">Jetzt spielen</div>
+          <div class="pa-label" id="paNowLabel">Jetzt spielen</div>
           <div class="pa-now-name" id="paNowName">–</div>
           <div id="paNowDiagram"></div>
           <div class="pa-sub" id="paNowSub"></div>
@@ -947,8 +1019,8 @@
       </div>
     </div>
     <div class="song-play-status" id="songPlayStatus" aria-live="polite"></div>
-    <p class="hint" style="margin:0 0 10px">▶ <strong>Mitspielen</strong> läuft im eingestellten Tempo durch alle Griffe.
-      Die Griffe-Leiste oben scrollt automatisch mit – aktueller und nächster Griff bleiben sichtbar,
+    <p class="hint" style="margin:0 0 10px">▶ <strong>Mitspielen</strong> und ▶ <strong>Vorspielen</strong> laufen im eingestellten Tempo durch alle Griffe.
+      Die Griffe-Leiste oben und der Text scrollen bei beiden automatisch mit – aktueller und nächster Griff bleiben sichtbar,
       Antippen eines Griffs springt dorthin (◀ ▶ blättert auch ohne Start, ▶ startet dann ab dort).
       👂 <strong>Lauschen</strong> prüft jeden Griff per Mikrofon, ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App)
       lässt den nächsten Griff erst nach ✓ OK kommen. Kräftig strummen, Handy nah an die Ukulele.<br>
@@ -1006,7 +1078,7 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v12</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v13</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Weihnachtslieder sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
@@ -1018,7 +1090,7 @@
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v12</span></h3>
+      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v13</span></h3>
       <button class="sheet-close" id="menuCloseTop" type="button" aria-label="Menü schließen" title="Menü schließen">✕</button>
     </div>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
@@ -1096,7 +1168,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v12";
+const APP_VERSION = "v13";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -2611,7 +2683,7 @@ function renderSong(){
   $("#usedChords").innerHTML = used.map(c =>
     '<button class="used-chord" data-popup="' + c + '" aria-label="Griffbild ' + displayChord(c) + '">' +
     '<div class="uc-name">' + displayChord(c) + '</div>' + chordDiagram(c, 84) + "</button>").join("");
-  $$("#songList .chip").forEach(chip => chip.setAttribute("aria-pressed", !customSong && Number(chip.dataset.song) === songIdx ? "true" : "false"));
+  renderSongPicker();
   const mt = $("#melodyToggle");
   if (mt){
     mt.disabled = !!song.chordsOnly;
@@ -2622,20 +2694,139 @@ function renderSong(){
       !(typeof practice !== "undefined" && practice.running))
     renderPlayAlongIdle(true);
 }
-$("#songList").innerHTML =
-  '<div class="song-group-label" style="flex-basis:100%">🎄 Weihnachtslieder · mit Text</div>' +
-  SONGS.map((s, i) => (s.group === "bryan" ? "" :
-    '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>')).join("") +
-  '<div class="song-group-label" style="flex-basis:100%">🎸 Bryan Adams Top 5 · nur Akkordfolgen, ohne Text</div>' +
-  SONGS.map((s, i) => (s.group !== "bryan" ? "" :
-    '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>')).join("");
-$$("#songList .chip").forEach(chip => chip.addEventListener("click", () => {
-  songIdx = Number(chip.dataset.song); customSong = null; transpose = 0;
+/* ---------- Liedauswahl: Titel-Pille mit Suche + Gruppen ----------
+   Wie die Titel-Pille in der Klavier-App: Die Pille zeigt das aktuelle
+   Lied, Antippen öffnet ein Dropdown mit Suche und den Gruppen
+   🎄 Weihnachten / 🎸 Bryan Adams / 📂 Archiv (eigene Lieder).
+   Das Archiv wird erst weiter unten geladen – renderSongPicker wird
+   deshalb erst aus renderSong()/renderArchive() aufgerufen. */
+function normalizeSearch(text){
+  return String(text).toLowerCase().replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function songPickerMeta(song, group){
+  const tempo = song.time + "-Takt · ♩ = " + song.bpm;
+  if (group === "bryan") return "nur Akkordfolge, ohne Text · " + tempo;
+  if (group === "archiv")
+    return "eigenes Lied · " + tempo + " · " + song.bars.length + " Takte";
+  return "mit Text · " + tempo;
+}
+function renderSongPicker(){
+  const song = activeSong();
+  const group = customSong ? "archiv" : (song.group === "bryan" ? "bryan" : "weihnachten");
+  const groupLabel = group === "bryan" ? "🎸 Bryan Adams"
+    : group === "archiv" ? "📂 Archiv" : "🎄 Weihnachten";
+  $("#songPillTitle").textContent = song.title;
+  /* Pille kurz halten, damit auf dem Handy nichts abgeschnitten wird;
+     die ausführliche Zeile steht im Dropdown am Lied. */
+  $("#songPillSub").textContent = groupLabel + " · " +
+    (group === "bryan" ? "nur Akkorde" : group === "archiv" ? "eigenes Lied" : "mit Text") +
+    " · " + song.time + " · ♩ = " + song.bpm;
+  const query = normalizeSearch($("#songSearch").value.trim());
+  const matches = (title, meta, label) =>
+    !query || normalizeSearch(title + " " + meta + " " + label).includes(query);
+  const item = (attrs, title, meta, current) =>
+    '<button type="button" class="song-item' + (current ? " current" : "") +
+    '" role="option" aria-selected="' + (current ? "true" : "false") + '" ' + attrs + ">" +
+    '<span class="si-main"><span class="si-title">' + escHtml(title) + "</span>" +
+    '<span class="si-meta">' + escHtml(meta) + "</span></span>" +
+    '<span class="si-check" aria-hidden="true">' + (current ? "✓" : "") + "</span></button>";
+  let html = "";
+  const christmas = SONGS.map((sg, i) => ({ sg:sg, i:i }))
+    .filter(x => x.sg.group !== "bryan" &&
+      matches(x.sg.title, songPickerMeta(x.sg, "weihnachten"), "Weihnachten Weihnachtslieder"));
+  if (christmas.length)
+    html += '<div class="song-group-label">🎄 Weihnachten · mit Text</div>' +
+      christmas.map(x => item('data-picker-song="' + x.i + '"', x.sg.title,
+        songPickerMeta(x.sg, "weihnachten"), !customSong && x.i === songIdx)).join("");
+  const bryan = SONGS.map((sg, i) => ({ sg:sg, i:i }))
+    .filter(x => x.sg.group === "bryan" &&
+      matches(x.sg.title, songPickerMeta(x.sg, "bryan"), "Bryan Adams"));
+  if (bryan.length)
+    html += '<div class="song-group-label">🎸 Bryan Adams · nur Akkordfolgen, ohne Text</div>' +
+      bryan.map(x => item('data-picker-song="' + x.i + '"', x.sg.title,
+        songPickerMeta(x.sg, "bryan"), !customSong && x.i === songIdx)).join("");
+  const own = archive.filter(sg =>
+    matches(sg.title, songPickerMeta(sg, "archiv"), "Archiv eigene Lieder"));
+  if (own.length)
+    html += '<div class="song-group-label">📂 Archiv · eigene Lieder</div>' +
+      own.map(sg => item('data-picker-archive="' + escHtml(sg.id) + '"', sg.title,
+        songPickerMeta(sg, "archiv"), !!customSong && customSong.id === sg.id)).join("");
+  else if (!archive.length && !query)
+    html += '<div class="song-group-label">📂 Archiv · eigene Lieder</div>' +
+      '<div class="song-menu-empty">Noch keine eigenen Lieder.<br>' +
+      '<button type="button" class="btn secondary" data-picker-goto-archive>' +
+      "📂 Im Archiv MIDI importieren</button></div>";
+  if (!html)
+    html = '<div class="song-menu-empty">Kein Lied gefunden für „' +
+      escHtml($("#songSearch").value.trim()) + "“.</div>";
+  $("#songMenuList").innerHTML = html;
+}
+function setSongMenuOpen(open){
+  const picker = $("#songPicker"), menu = $("#songMenu");
+  picker.classList.toggle("open", open);
+  menu.hidden = !open;
+  $("#songPill").setAttribute("aria-expanded", open ? "true" : "false");
+  if (open){
+    renderSongPicker();
+    /* Aktuelles Lied in der Liste ins Bild holen */
+    requestAnimationFrame(() => {
+      const list = $("#songMenuList");
+      const cur = list.querySelector(".song-item.current");
+      if (cur) list.scrollTop = Math.max(0,
+        cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2);
+      /* Suche nur mit echter Tastatur fokussieren, sonst verdeckt
+         die Handy-Tastatur die Liste. */
+      if (window.matchMedia("(min-width: 700px) and (pointer: fine)").matches)
+        $("#songSearch").focus();
+    });
+  } else if ($("#songSearch").value){
+    $("#songSearch").value = "";
+    renderSongPicker();
+  }
+}
+function closeSongMenu(){ setSongMenuOpen(false); }
+$("#songPill").addEventListener("click", () =>
+  setSongMenuOpen($("#songMenu").hidden));
+$("#songSearch").addEventListener("input", renderSongPicker);
+$("#songPicker").addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#songMenu").hidden){
+    closeSongMenu(); $("#songPill").focus(); return;
+  }
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const items = $$("#songMenuList .song-item");
+  if (!items.length) return;
+  e.preventDefault();
+  const at = items.indexOf(document.activeElement);
+  const next = e.key === "ArrowDown"
+    ? items[Math.min(items.length - 1, at + 1)]
+    : items[Math.max(0, at - 1)];
+  if (next) next.focus();
+});
+document.addEventListener("click", e => {
+  if (!$("#songMenu").hidden && !e.target.closest("#songPicker"))
+    closeSongMenu();
+});
+$("#songMenuList").addEventListener("click", e => {
+  if (e.target.closest("[data-picker-goto-archive]")){
+    closeSongMenu(); showTab("archiv"); return;
+  }
+  const archiveBtn = e.target.closest("[data-picker-archive]");
+  if (archiveBtn){
+    closeSongMenu();
+    stopAutoScroll(); stopSongPlay(false);
+    loadArchiveSong(archiveSong(archiveBtn.dataset.pickerArchive), false);
+    return;
+  }
+  const songBtn = e.target.closest("[data-picker-song]");
+  if (!songBtn) return;
+  closeSongMenu();
+  songIdx = Number(songBtn.dataset.pickerSong); customSong = null; transpose = 0;
   $("#transposeVal").textContent = "0";
   settings.song = songIdx; store.set("song", songIdx);
   stopAutoScroll(); stopSongPlay(false); stopSongPractice(false);
   applySongDefaults(); renderSong(); refreshListenIdle("lieder");
-}));
+});
 function setTranspose(delta){
   transpose = Math.max(-6, Math.min(6, transpose + delta));
   $("#transposeVal").textContent = (transpose > 0 ? "+" : "") + transpose;
@@ -2670,7 +2861,8 @@ $("#scrollSpeed").addEventListener("input", e => {
    (siehe SONGS.bars). Die Melodie wird kräftig gezupft, die
    Akkord-Begleitung leiser darunter gestrummt – so klingt jedes
    Lied erkennbar anders statt nur nach derselben Akkordfolge. */
-let songPlay = { running:false, timer:null, timeouts:[], events:[], idx:0, startAt:0, totalBeats:0, beatDur:0.6 };
+let songPlay = { running:false, timer:null, timeouts:[], events:[], idx:0,
+                 steps:[], stepIdx:0, startAt:0, totalBeats:0, beatDur:0.6 };
 const NOTE_SEMI = { C:0, "C#":1, D:2, "D#":3, E:4, F:5, "F#":6, G:7, "G#":8, A:9, "A#":10, B:11 };
 function noteToMidi(token){
   const m = token.match(/^([A-G]#?)(\d)$/); if (!m) return null;
@@ -2749,9 +2941,13 @@ function highlightSongChord(idx){
   const el = document.querySelector('#songBox .seg-chord[data-seq="' + idx + '"]');
   if (el){
     const box = $("#songBox");
-    const top = el.offsetTop - box.clientHeight / 3;
-    if (top > box.scrollTop || el.offsetTop < box.scrollTop)
-      box.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    /* Aktueller Akkord im oberen Drittel: So sind die nächsten
+       Akkorde/Zeilen schon sichtbar, bevor sie drankommen. Nur
+       scrollen, wenn er sonst zu weit unten oder schon weg wäre. */
+    const rel = el.offsetTop - box.scrollTop;
+    if (rel < 8 || rel > box.clientHeight * 0.55)
+      box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 3),
+        behavior: reducedMotion() ? "auto" : "smooth" });
   }
 }
 function songPlaySchedule(){
@@ -2768,6 +2964,18 @@ function songPlaySchedule(){
     } else if (ev.type === "strum"){
       if (ev.dir === "–") playChuck(when, 0.34);   /* nur mit HQ-Samples hörbar */
       else playChord(ev.chord, ev.dir === "↑" ? "aufschlag" : "strum", when, 0.34);
+    } else if (ev.type === "step"){
+      const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+      songPlay.timeouts.push(setTimeout(() => {
+        if (!songPlay.running) return;
+        songPlay.stepIdx = ev.idx;
+        showStepStage(ev.idx, songPlay.steps);
+        const st = songPlay.steps[ev.idx];
+        const nx = songPlay.steps[ev.idx + 1];
+        setPaStatus("▶ Vorspielen: " + (st.section ? st.section + " · " : "") +
+          displayChord(st.chord) + " klingt" +
+          (nx ? " → dann " + displayChord(nx.chord) : " · letzter Griff"), "");
+      }, delay));
     } else if (ev.type === "bar"){
       const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
       songPlay.timeouts.push(setTimeout(() => {
@@ -2780,6 +2988,15 @@ function songPlaySchedule(){
       }, delay));
     }
   }
+  const curBeat = (audioCtx.currentTime - songPlay.startAt) / songPlay.beatDur;
+  if (curBeat >= 0 && songPlay.totalBeats > 0){
+    $("#paProgressFill").style.width =
+      Math.min(100, Math.max(0, curBeat / songPlay.totalBeats * 100)) + "%";
+    const st = songPlay.steps[songPlay.stepIdx];
+    if (st && curBeat >= st.startBeat)
+      renderPaBeats(Math.max(0, Math.min(activeSong().beats - 1,
+        Math.floor(curBeat - st.barStartBeat))));
+  }
   if (songPlay.idx >= songPlay.events.length){
     const endDelay = Math.max(50,
       (songPlay.startAt + songPlay.totalBeats * songPlay.beatDur - audioCtx.currentTime) * 1000 + 400);
@@ -2791,19 +3008,35 @@ function songPlaySchedule(){
 function startSongPlay(){
   ensureAudio(); if (!audioCtx) return;
   setListenTarget(null);   /* Vorspielen nicht als eigenen Griff werten */
+  stopAutoScroll();
   const song = activeSong();
   const built = buildSongEvents(song);
-  songPlay = { running:true, timer:null, timeouts:[], events:built.events, idx:0,
+  /* Dieselben Griff-Schritte wie beim Mitspielen in die Zeitachse
+     legen: Bei jedem Wechsel wandern Bühne, Griffe-Leiste und Text
+     automatisch mit, aktueller + nächster Griff bleiben sichtbar. */
+  const steps = songPracticeSteps();
+  const events = built.events.concat(
+    steps.map((st, i) => ({ beat:st.startBeat, type:"step", idx:i })));
+  events.sort((a, b) => a.beat - b.beat);
+  songPlay = { running:true, timer:null, timeouts:[], events:events, idx:0,
+    steps:steps, stepIdx:0,
     startAt:0, totalBeats:built.totalBeats, beatDur:60 / settings.songBpm };
   updateSongPlayLabel();
+  $("#paTitle").textContent = "▶ Vorspielen";
+  $("#paNowLabel").textContent = "Jetzt klingt";
+  if (steps.length) showStepStage(0, steps);
   /* Vorzähler in der Taktart des Lieds (3/4 und 6/8 zählen 3, 4/4 zählt 4) */
   const countBeats = song.beats;
   const t0 = audioCtx.currentTime + 0.08;
   for (let i = 0; i < countBeats; i++){
     click(t0 + i * songPlay.beatDur, i === 0);
     songPlay.timeouts.push(setTimeout(() => {
-      if (songPlay.running)
-        $("#songPlayStatus").textContent = "Vorzähler (" + song.time + "): " + (countBeats - i) + " …";
+      if (!songPlay.running) return;
+      $("#songPlayStatus").textContent = "Vorzähler (" + song.time + "): " + (countBeats - i) + " …";
+      renderPaBeats(i % song.beats);
+      if (steps.length)
+        setPaStatus("Vorzähler: " + (countBeats - i) + " … gleich klingt " +
+          displayChord(steps[0].chord) + ".", "wait");
     }, Math.max(0, (t0 + i * songPlay.beatDur - audioCtx.currentTime) * 1000)));
   }
   songPlay.startAt = t0 + countBeats * songPlay.beatDur;
@@ -2816,7 +3049,18 @@ function stopSongPlay(finished){
   songPlay.running = false;
   updateSongPlayLabel();
   $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
-  if (was) $("#songPlayStatus").textContent = finished ? "✓ Fertig – nochmal?" : "";
+  if (was){
+    $("#songPlayStatus").textContent = finished ? "✓ Fertig – nochmal?" : "";
+    /* Bühne, Leiste und Text zurück auf den ersten Griff, damit
+       ▶ Mitspielen / ▶ Vorspielen wieder von vorn starten. */
+    if (typeof renderPlayAlongIdle === "function" &&
+        !(typeof practice !== "undefined" && practice.running)){
+      renderPlayAlongIdle(true);
+      setPaStatus(finished
+        ? "✓ Vorspielen fertig – ▶ Vorspielen nochmal oder ▶ Mitspielen."
+        : "Vorspielen gestoppt – ▶ startet von vorn, ◀ ▶ blättert durch die Griffe.", "");
+    }
+  }
   if (was && settings.listen && typeof refreshListenIdle === "function")
     refreshListenIdle("lieder");
 }
@@ -3065,14 +3309,17 @@ function showStepStage(idx, steps){
   renderPaBeats(-1);
   highlightSongChord(step.seq);
   renderPaStrip(idx, steps);
-  if (practice.running && !paManualJump) ensurePaStageVisible();
+  if ((practice.running || songPlay.running) && !paManualJump)
+    ensurePaStageVisible();
 }
 function practiceScoreText(){
   return practice.listenMode
     ? " (✓ " + practice.ok + " · ✗ " + practice.wrong + ")" : "";
 }
 function renderPlayAlongIdle(reset){
-  if (practice.running) return;
+  if (practice.running || songPlay.running) return;
+  $("#paTitle").textContent = "🎵 Mitspielen";
+  $("#paNowLabel").textContent = "Jetzt spielen";
   idleSteps = songPracticeSteps();
   practice.steps = idleSteps;
   const idx = reset ? 0
@@ -3251,6 +3498,8 @@ async function startPlayAlong(){
     events:[], evIdx:0, startAt:0, totalBeats:0, beatDur:60 / settings.songBpm,
     schedTimer:null, advanceTimer:null, timeouts:[] };
   $("#songPlayStatus").textContent = "";
+  $("#paTitle").textContent = "🎵 Mitspielen";
+  $("#paNowLabel").textContent = "Jetzt spielen";
   updateSongPlayLabel();
   if (settings.listen && settings.wait){
     practice.mode = "wait";
@@ -3292,6 +3541,7 @@ function stopSongPractice(finished){
     refreshListenIdle("lieder");
 }
 function jumpToStep(target){
+  if (songPlay.running) stopSongPlay(false);
   const steps = practice.running ? practice.steps : idleSteps;
   if (!steps.length) return;
   paManualJump = true;
@@ -3593,6 +3843,7 @@ function sanitizeArchiveSong(s){
 }
 archive = archive.map(sanitizeArchiveSong).filter(Boolean);
 function renderArchive(){
+  renderSongPicker();   /* 📂 Archiv-Gruppe in der Titel-Pille aktuell halten */
   $("#archiveEmpty").style.display = archive.length ? "none" : "";
   $("#archiveList").innerHTML = archive.map(s =>
     '<div class="archive-item' + (s.id === selectedArchiveId ? " selected" : "") + '">' +
@@ -3623,7 +3874,7 @@ function renderArchive(){
 function loadArchiveSong(song, autoplay){
   if (!song) return;
   customSong = song; transpose = 0;
-  stopSongPractice(false);
+  stopAutoScroll(); stopSongPlay(false); stopSongPractice(false);
   $("#transposeVal").textContent = "0";
   applySongDefaults(); renderSong(); showTab("lieder");
   $("#songPlayStatus").textContent = "📂 Aus dem Archiv geladen: " + song.title;
@@ -3691,17 +3942,20 @@ $("#archiveRename").addEventListener("click", () => {
   if (saveArchive())
     $("#archiveStatus").textContent = "✓ Titel gespeichert: " + title;
   renderArchive();
+  if (customSong && customSong.id === song.id) renderSong();
 });
 $("#archiveDelete").addEventListener("click", () => {
   const song = archiveSong(selectedArchiveId); if (!song) return;
   if (deleteArmedId !== song.id){ deleteArmedId = song.id; renderArchive(); return; }
   archive = archive.filter(s => s.id !== song.id);
-  if (customSong && customSong.id === song.id) customSong = null;
+  const wasLoaded = !!(customSong && customSong.id === song.id);
+  if (wasLoaded) customSong = null;
   selectedArchiveId = archive.length ? archive[0].id : null;
   deleteArmedId = null;
   if (saveArchive())
     $("#archiveStatus").textContent = "🗑 Gelöscht: " + song.title;
   renderArchive();
+  if (wasLoaded){ applySongDefaults(); renderSong(); }
 });
 /* Pro: Archiv als Datei sichern / wieder laden (erweiterbares Format) */
 $("#archiveExport").addEventListener("click", () => {
@@ -4417,7 +4671,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTIiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTMiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
