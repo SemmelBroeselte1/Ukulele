@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v8 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v9 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -336,6 +336,75 @@
   .practice-box.wrong{border-color:var(--red)}
   .practice-box .btn{min-height:46px; padding:8px 16px}
   .hq-status{font-weight:800; color:var(--wood-dark); min-width:2.6em}
+
+  /* ---------- 🎵 Mitspielen: Griff groß, nächster kleiner, Text darunter ---------- */
+  .song-group-label{font-weight:800; color:var(--wood-dark); margin:2px 0 7px; font-size:.98rem}
+  .song-group-label:not(:first-child){margin-top:12px}
+  .playalong{
+    background:var(--card); border:2px solid var(--accent); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:14px clamp(12px,3vw,22px) 16px; margin-bottom:14px;
+  }
+  .playalong.ok{border-color:var(--green)}
+  .playalong.wrong{border-color:var(--red)}
+  .pa-head{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; justify-content:space-between}
+  .pa-title{font-size:1.25rem; font-weight:800}
+  .pa-meta{color:var(--muted); font-weight:750}
+  .pa-progress{height:10px; border-radius:999px; background:var(--card2); border:1px solid var(--line);
+    margin:10px 0 12px; overflow:hidden}
+  .pa-progress-fill{height:100%; width:0%; background:var(--accent); border-radius:999px;
+    transition:width .18s linear}
+  @media (prefers-reduced-motion: reduce){ .pa-progress-fill{transition:none} }
+  .pa-stage{display:grid; grid-template-columns:1fr auto .68fr; gap:10px; align-items:stretch; text-align:center}
+  .pa-now,.pa-next{border-radius:var(--radius); padding:10px 6px 8px; border:1px solid var(--line); background:var(--card2)}
+  .pa-now{border:2px solid var(--accent); background:var(--accent-soft)}
+  .playalong.ok .pa-now{border-color:var(--green); background:var(--green-soft)}
+  .playalong.wrong .pa-now{border-color:var(--red)}
+  .pa-label{color:var(--muted); font-weight:750; font-size:.88rem; text-transform:uppercase; letter-spacing:.06em}
+  .pa-now-name{font-size:clamp(2.8rem,11vw,4.2rem); font-weight:800; line-height:1.05; color:var(--chord)}
+  .pa-next-name{font-size:clamp(1.9rem,7vw,2.7rem); font-weight:800; line-height:1.1; color:var(--muted)}
+  .pa-now .diagram{width:min(40vw,172px); height:auto}
+  .pa-next .diagram{width:min(27vw,112px); height:auto; opacity:.85}
+  .pa-sub{color:var(--muted); font-weight:700; line-height:1.4; min-height:1.4em}
+  .pa-sub b{color:var(--ink); letter-spacing:.12em}
+  .pa-arrow{align-self:center; font-size:2rem; color:var(--accent); font-weight:800}
+  .pa-beats{display:flex; gap:12px; justify-content:center; margin:12px 0 2px; min-height:18px}
+  .pa-lyric{
+    margin-top:10px; padding:14px 16px 10px; border-radius:14px;
+    background:var(--card2); border:1px solid var(--line);
+  }
+  .pa-lyric .song-line{margin-bottom:2px}
+  .pa-lyric .seg-text{font-size:clamp(1.25rem,5.2vw,1.7rem); font-weight:650}
+  .pa-lyric .seg-chord{font-size:1.15rem; min-height:36px; display:inline-block}
+  .pa-lyric .seg.active .seg-chord{background:var(--accent); color:var(--accent-ink);
+    border-radius:8px; padding:2px 8px 0}
+  .pa-lyric .seg.active .seg-text{background:rgba(232,163,76,.22); border-radius:6px;
+    box-shadow:inset 0 -3px 0 var(--accent)}
+  .pa-lyric-next{color:var(--muted); font-size:1.05rem; line-height:1.45; margin-top:8px;
+    border-top:1px dashed var(--line); padding-top:8px}
+  .pa-lyric-next:empty{display:none}
+  .pa-status{font-weight:800; font-size:1.08rem; line-height:1.45; text-align:center;
+    margin-top:12px; min-height:1.5em; color:var(--wood-dark)}
+  .playalong.ok .pa-status{color:var(--green)}
+  .playalong.wrong .pa-status{color:var(--red)}
+  .pa-controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; justify-content:center; margin-top:12px}
+  .pa-controls .btn{min-height:54px; padding:10px 18px}
+  .pa-main-btn{min-width:min(62vw,240px); font-size:1.18rem; border-radius:16px}
+  .pa-nav-btn{min-width:54px; font-size:1.25rem}
+  .pa-tempo{display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; justify-content:center; margin-top:10px}
+  .pa-tempo .cg-label{font-weight:750}
+  .pa-tempo input[type="range"]{width:min(46vw,220px); flex:none}
+  .pa-tempo .stepper-val{font-weight:800; min-width:4.4em}
+  @media (max-width:640px){
+    .playalong{padding:10px 10px 12px; margin-bottom:10px}
+    .pa-stage{gap:6px}
+    .pa-now .diagram{width:min(38vw,150px)}
+    .pa-next .diagram{width:min(26vw,100px)}
+    .pa-lyric{padding:10px 12px 8px}
+    .pa-controls .btn{min-height:50px; padding:9px 13px}
+    .pa-main-btn{flex:1 1 120px; min-width:0}
+    .pa-controls #songPlayBtn{flex:1 1 100%}
+    .song-box{max-height:calc(100dvh - 300px)}
+  }
   .icon-btn.ready{border-color:var(--accent); background:var(--accent-soft)}
   .install-status{font-weight:750; color:var(--wood-dark); margin-top:10px; line-height:1.5}
   .sheet a{color:var(--wood-dark); font-weight:700}
@@ -515,7 +584,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v8">v8</span></div>
+        <span class="version-pill" data-version title="Version v9">v9</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -730,12 +799,55 @@
 
   <!-- ================= LIEDER ================= -->
   <section class="panel" id="panel-lieder" role="tabpanel">
-    <p class="lead"><strong>Vier Weihnachtslieder in C-Dur</strong> – jedes mit eigener Melodie, Akkordfolge, Taktart und eigenem Tempo. „Lied vorspielen“ spielt die Melodie über der Begleitung. Akkord über dem Text antippen zeigt das Griffbild.</p>
+    <p class="lead"><strong>Mitspielen:</strong> Der Griff, den du jetzt spielen musst, steht groß da,
+      der nächste kleiner daneben – und der Text darunter, mit markiertem Akkordwechsel.
+      Weihnachtslieder mit Text, dazu Bryan Adams Top 5 nur als Akkordfolgen ohne Text.</p>
     <div class="song-list" id="songList"></div>
-    <div class="song-controls">
-      <div class="control-group">
-        <button class="btn" id="songPlayBtn">▶ Lied vorspielen</button>
+
+    <div class="playalong" id="playAlongBox">
+      <div class="pa-head">
+        <span class="pa-title">🎵 Mitspielen</span>
+        <span class="pa-meta" id="paMeta"></span>
       </div>
+      <div class="pa-progress" aria-hidden="true"><div class="pa-progress-fill" id="paProgressFill"></div></div>
+      <div class="pa-stage">
+        <div class="pa-now">
+          <div class="pa-label">Jetzt spielen</div>
+          <div class="pa-now-name" id="paNowName">–</div>
+          <div id="paNowDiagram"></div>
+          <div class="pa-sub" id="paNowSub"></div>
+        </div>
+        <div class="pa-arrow" aria-hidden="true">→</div>
+        <div class="pa-next">
+          <div class="pa-label">Als Nächstes</div>
+          <div class="pa-next-name" id="paNextName">–</div>
+          <div id="paNextDiagram"></div>
+          <div class="pa-sub" id="paNextSub"></div>
+        </div>
+      </div>
+      <div class="pa-beats beat-dots" id="paBeatDots" aria-hidden="true"></div>
+      <div class="pa-lyric">
+        <div id="paLyric"></div>
+        <div class="pa-lyric-next" id="paLyricNext"></div>
+      </div>
+      <div class="pa-status" id="paStatus" aria-live="polite"></div>
+      <div class="pa-controls">
+        <button class="btn secondary pa-nav-btn" id="paPrev" aria-label="Vorheriger Griff">◀</button>
+        <button class="btn pa-main-btn" id="playAlongBtn">▶ Mitspielen</button>
+        <button class="btn secondary pa-nav-btn" id="paNext" aria-label="Nächster Griff">▶</button>
+        <button class="btn secondary" id="songPlayBtn">▶ Vorspielen</button>
+      </div>
+      <div class="pa-tempo">
+        <span class="cg-label">Tempo</span>
+        <input type="range" id="songBpm" min="40" max="160" step="1" value="90" aria-label="Tempo in BPM">
+        <span class="stepper-val" id="songBpmVal">90 BPM</span>
+        <label class="wake" style="min-height:44px"><span>🔔 Takt-Klick</span>
+          <span class="switch"><input type="checkbox" id="paClickToggle" checked aria-label="Takt-Klick beim Mitspielen"><span class="track"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="song-controls">
       <div class="control-group">
         <label class="wake"><span>🎵 Melodie</span>
           <span class="switch"><input type="checkbox" id="melodyToggle" checked aria-label="Melodie mitspielen"><span class="track"></span></span>
@@ -750,11 +862,6 @@
         <label class="wake"><span>⏸ Warten</span>
           <span class="switch"><input type="checkbox" data-wait-toggle aria-label="Warten: nächster Akkord erst, wenn der Griff OK war"><span class="track"></span></span>
         </label>
-      </div>
-      <div class="control-group pro-only">
-        <span class="cg-label">Tempo</span>
-        <input type="range" id="songBpm" min="50" max="140" step="1" value="90" aria-label="Tempo in BPM" style="width:130px">
-        <span class="stepper-val" id="songBpmVal" style="font-weight:800; min-width:4.2em">90 BPM</span>
       </div>
       <div class="control-group pro-only">
         <label class="cg-label" for="songPattern">Strumming</label>
@@ -782,14 +889,11 @@
       </div>
     </div>
     <div class="song-play-status" id="songPlayStatus" aria-live="polite"></div>
-    <div class="practice-box" id="practiceBox" hidden>
-      <div class="practice-diagram" id="practiceDiagram"></div>
-      <div class="practice-text" id="practiceText" aria-live="polite"></div>
-      <button class="btn secondary" id="practiceSkip">Überspringen ▶</button>
-    </div>
-    <p class="hint" style="margin:0 0 10px">👂 <strong>Lauschen:</strong> Das Mikrofon prüft jeden Griff im Lied und sagt, ob er OK war.
-      ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App): Der nächste Akkord kommt erst nach ✓ OK.
-      Ohne Warten geht es nach einer Weile auch so weiter. Kräftig strummen, Handy nah an die Ukulele.</p>
+    <p class="hint" style="margin:0 0 10px">▶ <strong>Mitspielen</strong> läuft im eingestellten Tempo durch alle Griffe
+      (◀ ▶ blättert auch ohne Start durch die Griffe, ▶ startet dann ab dort).
+      👂 <strong>Lauschen</strong> prüft jeden Griff per Mikrofon, ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App)
+      lässt den nächsten Griff erst nach ✓ OK kommen. Kräftig strummen, Handy nah an die Ukulele.<br>
+      Bryan Adams: nur generische, vereinfachte Akkordfolgen als Übung – <strong>ohne Text und ohne Melodie</strong>.</p>
     <div class="song-box" id="songBox"></div>
     <h3 class="pro-only" style="margin-top:20px; font-size:1.2rem">Akkorde in diesem Lied</h3>
     <div class="used-chords pro-only" id="usedChords"></div>
@@ -843,8 +947,8 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v8</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
-  Alle Lieder sind gemeinfreie Traditionals. Einstellungen bleiben auf diesem Gerät gespeichert.
+  Ukulele <strong data-version>v9</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Weihnachtslieder sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
   (Flight Fireball Tenor, aufgenommen von Mateusz Dąbrowski),
@@ -854,7 +958,7 @@
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v8</span></h3>
+    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v9</span></h3>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
       Tippe auf „App installieren“. Falls der Browser keinen Installationsdialog anbietet:
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
@@ -930,7 +1034,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v8";
+const APP_VERSION = "v9";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -957,7 +1061,8 @@ const settings = {
   songBpm: store.get("songBpm", 90),
   songPattern: store.get("songPattern", "lagerfeuer"),
   listen: store.get("listen", false),   /* 👂 Lausch-Modus (Trainer + Lieder) */
-  wait: store.get("wait", false)        /* ⏸ Warten wie Band in der Klavier-App */
+  wait: store.get("wait", false),       /* ⏸ Warten wie Band in der Klavier-App */
+  playClick: store.get("playClick", true) /* 🔔 Takt-Klick beim Mitspielen */
 };
 
 /* ---------- Saiten & Akkorddaten ----------
@@ -1627,12 +1732,10 @@ function micErrorFor(mode, msg){
     err.textContent = msg; err.classList.add("show");
   } else {
     showListenStatus(msg, "wrong");
-    const pt = $("#practiceText");
-    if (pt && $("#panel-lieder").classList.contains("active") &&
-        typeof practice !== "undefined" && practice.running){
-      $("#practiceBox").hidden = false;
-      pt.textContent = msg;
-    }
+    if ($("#panel-lieder").classList.contains("active") &&
+        typeof practice !== "undefined" && practice.running &&
+        typeof setPaStatus === "function")
+      setPaStatus(msg, "wrong");
   }
 }
 function startMic(){ return ensureMic("tuner"); }
@@ -1675,6 +1778,8 @@ function syncListenToggles(){
   if (typeof updateSongPlayLabel === "function") updateSongPlayLabel();
 }
 function setListen(on, fromUser){
+  const wasRunning = typeof practice !== "undefined" && practice.running;
+  if (wasRunning) stopSongPractice(false);
   settings.listen = !!on; store.set("listen", settings.listen);
   if (!settings.listen){ settings.wait = false; store.set("wait", false); }
   syncListenToggles();
@@ -1687,12 +1792,15 @@ function setListen(on, fromUser){
     }
   } else {
     if (micMode === "listen") stopMic();
-    if (typeof stopSongPractice === "function") stopSongPractice(false);
     const el = $("#listenStatus"); if (el) el.hidden = true;
-    const box = $("#practiceBox"); if (box) box.hidden = true;
+    if (typeof renderPlayAlongIdle === "function") renderPlayAlongIdle(false);
   }
+  if (wasRunning && typeof setPaStatus === "function")
+    setPaStatus("Modus geändert – ▶ Mitspielen neu starten.", "wait");
 }
 function setWait(on){
+  const wasRunning = typeof practice !== "undefined" && practice.running;
+  if (wasRunning) stopSongPractice(false);
   settings.wait = !!on; store.set("wait", settings.wait);
   if (settings.wait && !settings.listen) setListen(true, true);
   syncListenToggles();
@@ -1706,6 +1814,8 @@ function setWait(on){
   } else {
     refreshListenIdle();
   }
+  if (wasRunning && typeof setPaStatus === "function")
+    setPaStatus("Modus geändert – ▶ Mitspielen neu starten.", "wait");
 }
 $$("[data-listen-toggle]").forEach(t =>
   t.addEventListener("change", e => setListen(e.target.checked, true)));
@@ -1739,20 +1849,23 @@ function refreshListenIdle(tab){
         (settings.wait ? " ⏸ Warten ist an: nächster Akkord erst nach ✓ OK." : ""), "wait");
   } else if (active === "lieder"){
     if (typeof practice !== "undefined" && practice.running) return;
-    if (typeof songPlay === "undefined" || !songPlay.running)
-      $("#songPlayStatus").textContent = micMode === "listen"
-        ? "👂 Ich lausche – ▶ Üben antippen oder einfach den ersten Griff strummen."
-        : "👂 Lauschen an – ▶ Üben antippen und Mikrofon erlauben." +
-          (settings.wait ? " ⏸ Warten ist an: nächster Akkord erst nach ✓ OK." : "");
+    if (typeof songPlay !== "undefined" && songPlay.running) return;
+    if (typeof renderPlayAlongIdle === "function") renderPlayAlongIdle(false);
     const steps = (typeof songPracticeSteps === "function") ? songPracticeSteps() : [];
-    const first = steps.length ? steps[0].chord : null;
+    const idx = (typeof practice !== "undefined")
+      ? Math.min(practice.idx || 0, Math.max(0, steps.length - 1)) : 0;
+    const first = steps.length ? steps[idx].chord : null;
+    if (typeof setPaStatus === "function")
+      setPaStatus(micMode === "listen"
+        ? "👂 Ich lausche – ▶ Mitspielen antippen oder einfach den Griff oben strummen." +
+          (settings.wait ? " ⏸ Warten ist an: nächster Griff erst nach ✓ OK." : "")
+        : "👂 Lauschen an – ▶ Mitspielen antippen und Mikrofon erlauben." +
+          (settings.wait ? " ⏸ Warten ist an: nächster Griff erst nach ✓ OK." : ""), "wait");
     if (first) setListenTarget(first, result => {
-      const box = $("#practiceBox");
-      box.hidden = false;
-      box.className = "practice-box " + verdictClass(result);
-      $("#practiceDiagram").innerHTML = chordDiagram(first, 84);
-      $("#practiceText").textContent = verdictText(result, first) +
-        " – ▶ Üben antippen für das ganze Lied.";
+      if (typeof practice !== "undefined" && practice.running) return;
+      if (typeof setPaStatus === "function")
+        setPaStatus(verdictText(result, first) +
+          " – ▶ Mitspielen antippen für das ganze Lied.", verdictClass(result));
     });
   }
 }
@@ -2126,6 +2239,30 @@ function stopTrainer(){
 $("#trainerBtn").addEventListener("click", () => trainer.running ? stopTrainer() : startTrainer());
 
 /* ---------- Lieder (gemeinfreie Traditionals, ChordPro-ähnlich) ---------- */
+/* Copyright-sicher: Bryan Adams nur als Titel-Übung mit generischen,
+   vereinfachten Akkordfolgen – KEIN Text, KEINE Melodie (bars.n = Pause).
+   Abschnitte als "Label: Akkorde", Token "C*2" = Akkord über 2 Takte. */
+function makeChordSong(o){
+  const beats = o.beats || 4, lines = [], bars = [];
+  let seq = 0;
+  o.sections.forEach(([label, chords]) => {
+    const tokens = chords.split(" ").filter(Boolean);
+    lines.push(label + ": " + tokens.map(tok => {
+      const bits = tok.split("*");
+      return "[" + bits[0] + "]" + (Number(bits[1]) > 1 ? "– –" : "–");
+    }).join("  "));
+    tokens.forEach(tok => {
+      const bits = tok.split("*"), n = Number(bits[1]) || 1;
+      for (let i = 0; i < n; i++)
+        bars.push({ c:bits[0], seq:seq, n:"R:" + beats });
+      seq++;
+    });
+  });
+  return { title:o.title, group:"bryan", chordsOnly:true, meta:o.meta,
+    bpm:o.bpm, beats:beats, time:o.time || "4/4", pattern:o.pattern || "lagerfeuer",
+    lines:lines, bars:bars };
+}
+const BRYAN_META = "Bryan Adams · nur Akkordfolge als Übung – ohne Text, ohne Melodie · vereinfacht für Ukulele";
 const SONGS = [
   /* Jedes Lied hat seine eigene Melodie, Akkordfolge, Taktart und sein
      eigenes Tempo. bars = Takte der ersten Strophe (Jingle Bells:
@@ -2277,7 +2414,79 @@ const SONGS = [
       { c:"C",            seq:8,  n:"C5:1.5 E5:1 R:0.5" },
       { c:"C:1.5 G7:1.5", seq:9,  n:"C5:0.75 G4:0.25 E4:0.5 G4:0.75 F4:0.25 D4:0.5" },
       { c:"C",            seq:10, n:"C4:3" }
-    ]}
+    ]},
+  makeChordSong({ title:"Heaven", bpm:70, pattern:"halbe",
+    meta:BRYAN_META + " · C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 70",
+    sections:[
+      ["Intro",    "C Am G F C Am G F"],
+      ["Strophe",  "C Am G Dm Am F G"],
+      ["Strophe",  "C Am G Dm Am F G"],
+      ["Refrain",  "F G Am C F F G Am G"],
+      ["Refrain",  "F G Am C F F G Am G"],
+      ["Zwischen", "C Am G F"],
+      ["Strophe",  "C Am G Dm Am F G"],
+      ["Refrain",  "F G Am C F F G Am G"],
+      ["Bridge",   "Dm F G Am Dm F C G"],
+      ["Refrain",  "F G Am C F F G Am G"],
+      ["Outro",    "F G Am C"]
+    ]}),
+  makeChordSong({ title:"Summer of ’69", bpm:126, pattern:"abauf",
+    meta:BRYAN_META + " · stark vereinfacht in C-Dur (Original D-Dur) · 4/4-Takt · Tempo-Vorschlag ♩ = 126",
+    sections:[
+      ["Intro",    "C*2 G*2"],
+      ["Strophe",  "C*2 G*2 C*2 G*2"],
+      ["Strophe",  "C*2 G*2 C*2 G*2"],
+      ["Refrain",  "Am G C F Am G C F Am G"],
+      ["Zwischen", "C*2 G*2"],
+      ["Strophe",  "C*2 G*2 C*2 G*2"],
+      ["Refrain",  "Am G C F Am G C F Am G"],
+      ["Bridge",   "Dm G C Am Dm G G"],
+      ["Zwischen", "C*2 G*2"],
+      ["Strophe",  "C*2 G*2 C*2 G*2"],
+      ["Refrain",  "Am G C F Am G C F Am G"],
+      ["Outro",    "C*2 G*2 C"]
+    ]}),
+  makeChordSong({ title:"Everything I Do", bpm:66, pattern:"halbe",
+    meta:BRYAN_META + " · vereinfacht in C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 66",
+    sections:[
+      ["Intro",    "C G F G"],
+      ["Strophe",  "C G F G C G F C G"],
+      ["Refrain",  "Dm C Dm C G C"],
+      ["Strophe",  "C G F G C G F C G"],
+      ["Refrain",  "Dm C Dm C G C"],
+      ["Bridge",   "F C G Am F G"],
+      ["Zwischen", "F C F C"],
+      ["Refrain",  "Dm C Dm C G C"],
+      ["Outro",    "F C F C"]
+    ]}),
+  makeChordSong({ title:"Straight From the Heart", bpm:84, pattern:"lagerfeuer",
+    meta:BRYAN_META + " · C-Dur · 4/4-Takt · Tempo-Vorschlag ♩ = 84",
+    sections:[
+      ["Intro",    "C*2"],
+      ["Strophe",  "C*4 A# F A# F C G C"],
+      ["Strophe",  "C*4 A# F A# F C G C"],
+      ["Refrain",  "F G C F G C Am G F G C"],
+      ["Strophe",  "C*4 A# F A# F C G C"],
+      ["Refrain",  "F G C F G C Am G F G C"],
+      ["Bridge",   "Dm Em F G Dm Em F G"],
+      ["Refrain",  "F G C F G C Am G F G C"],
+      ["Outro",    "F G C"]
+    ]}),
+  makeChordSong({ title:"Please Forgive Me", bpm:66, beats:3, time:"6/8", pattern:"lagerfeuer",
+    meta:BRYAN_META + " · vereinfacht in G-Dur · 6/8-Takt · Tempo-Vorschlag ♩ = 66",
+    sections:[
+      ["Intro",    "G D Em D C"],
+      ["Strophe",  "D G D Em C G D Em C"],
+      ["Vor-Refrain", "Em G C D G Em C D"],
+      ["Refrain",  "G*2 Em*2 C*2 G D"],
+      ["Zwischen", "G D Em D C"],
+      ["Strophe",  "D G D Em C G D Em C"],
+      ["Vor-Refrain", "Em G C D G Em C D"],
+      ["Refrain",  "G*2 Em*2 C*2 G D"],
+      ["Bridge",   "D G D G Em C D"],
+      ["Refrain höher", "A*2 F#m*2 D*2 A E"],
+      ["Outro",    "D A E A"]
+    ]})
 ];
 let songIdx = Math.min(settings.song || 0, SONGS.length - 1);
 let customSong = null;   // aus dem Archiv geladenes eigenes Lied
@@ -2335,10 +2544,24 @@ function renderSong(){
   $("#usedChords").innerHTML = used.map(c =>
     '<button class="used-chord" data-popup="' + c + '" aria-label="Griffbild ' + displayChord(c) + '">' +
     '<div class="uc-name">' + displayChord(c) + '</div>' + chordDiagram(c, 84) + "</button>").join("");
-  $$("#songList .chip").forEach((chip, i) => chip.setAttribute("aria-pressed", !customSong && i === songIdx ? "true" : "false"));
+  $$("#songList .chip").forEach(chip => chip.setAttribute("aria-pressed", !customSong && Number(chip.dataset.song) === songIdx ? "true" : "false"));
+  const mt = $("#melodyToggle");
+  if (mt){
+    mt.disabled = !!song.chordsOnly;
+    mt.title = song.chordsOnly
+      ? "Bei Akkordfolgen ohne Melodie gibt es keine Melodie zum Mitspielen" : "";
+  }
+  if (typeof renderPlayAlongIdle === "function" &&
+      !(typeof practice !== "undefined" && practice.running))
+    renderPlayAlongIdle(true);
 }
-$("#songList").innerHTML = SONGS.map((s, i) =>
-  '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>').join("");
+$("#songList").innerHTML =
+  '<div class="song-group-label" style="flex-basis:100%">🎄 Weihnachtslieder · mit Text</div>' +
+  SONGS.map((s, i) => (s.group === "bryan" ? "" :
+    '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>')).join("") +
+  '<div class="song-group-label" style="flex-basis:100%">🎸 Bryan Adams Top 5 · nur Akkordfolgen, ohne Text</div>' +
+  SONGS.map((s, i) => (s.group !== "bryan" ? "" :
+    '<button class="chip" data-song="' + i + '" aria-pressed="false">' + s.title + '</button>')).join("");
 $$("#songList .chip").forEach(chip => chip.addEventListener("click", () => {
   songIdx = Number(chip.dataset.song); customSong = null; transpose = 0;
   $("#transposeVal").textContent = "0";
@@ -2485,7 +2708,8 @@ function songPlaySchedule(){
         highlightSongChord(ev.seq);
         $("#songPlayStatus").textContent = "▶ Takt " + (ev.barIdx + 1) +
           "/" + activeSong().bars.length + " · Akkord " + ev.chord +
-          ($("#melodyToggle").checked ? " · Melodie an" : " · nur Begleitung");
+          (activeSong().chordsOnly ? " · Akkordfolge ohne Melodie"
+            : $("#melodyToggle").checked ? " · Melodie an" : " · nur Begleitung");
       }, delay));
     }
   }
@@ -2499,6 +2723,7 @@ function songPlaySchedule(){
 }
 function startSongPlay(){
   ensureAudio(); if (!audioCtx) return;
+  setListenTarget(null);   /* Vorspielen nicht als eigenen Griff werten */
   const song = activeSong();
   const built = buildSongEvents(song);
   songPlay = { running:true, timer:null, timeouts:[], events:built.events, idx:0,
@@ -2525,6 +2750,8 @@ function stopSongPlay(finished){
   updateSongPlayLabel();
   $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
   if (was) $("#songPlayStatus").textContent = finished ? "✓ Fertig – nochmal?" : "";
+  if (was && settings.listen && typeof refreshListenIdle === "function")
+    refreshListenIdle("lieder");
 }
 /* Beim Liedwechsel Tempo + Strumming des Lieds übernehmen,
    damit jedes Lied gleich in seinem eigenen Tempo startet. */
@@ -2536,150 +2763,427 @@ function applySongDefaults(){
   $("#songBpmVal").textContent = settings.songBpm + " BPM";
   $("#songPattern").value = settings.songPattern;
 }
-/* ---------- 👂 Lied üben mit Lauschen + ⏸ Warten ----------
-   Schritt für Schritt durch die Akkordfolge des Lieds: Das Mikrofon
-   prüft jeden Griff. Mit Warten (wie Band in der Klavier-App) kommt
-   der nächste Akkord erst nach ✓ OK; ohne Warten geht es nach einer
-   Weile auch so weiter (verpasster Schritt zählt als ✗). */
-let practice = { running:false, steps:[], idx:0, ok:0, wrong:0,
-                 timer:null, advanceTimer:null };
-function songPracticeSteps(){
-  const song = activeSong();
-  const steps = [];
-  song.bars.forEach(bar => {
-    const barBeats = bar.beats || song.beats;
-    barChords(bar, barBeats).forEach(seg => {
-      const last = steps[steps.length - 1];
-      if (last && last.chord === seg.name) last.dur += seg.dur;  /* gleicher Griff: ein Schritt */
-      else steps.push({ chord:seg.name, seq:bar.seq, dur:seg.dur });
+/* ---------- 🎵 Mitspielen: Griffe nacheinander + Text darunter ----------
+   Aktueller Griff groß (SVG), nächster kleiner, darunter die Textzeile
+   mit markiertem Akkordwechsel, Fortschritt und Tempo.
+   Ohne Lauschen läuft es im Tempo (Vorzähler + Takt-Klick, Melodie
+   optional dazu). 👂 Lauschen prüft jeden Griff; ⏸ Warten (wie Band
+   in der Klavier-App) lässt den nächsten Griff erst nach ✓ OK kommen.
+   ◀ ▶ blättert auch im Stand durch die Griffe, ▶ startet ab dort. */
+let practice = { running:false, steps:[], idx:0, ok:0, wrong:0, scored:{},
+                 mode:"timed", listenMode:false, events:[], evIdx:0,
+                 startAt:0, totalBeats:0, beatDur:0.6,
+                 schedTimer:null, advanceTimer:null, timeouts:[] };
+let idleSteps = [];
+
+/* Akkord-Nummern (seq) den Textzeilen zuordnen */
+function parseSongLines(song){
+  const chords = [], lineOfSeq = [], sectionOfLine = [];
+  song.lines.forEach((line, li) => {
+    const m = line.match(/^([^:\[]+):/);
+    sectionOfLine[li] = m ? m[1].trim() : "";
+    line.replace(/\[([^\]]+)\]/g, (mm, c) => {
+      chords.push(transposeChord(c, transpose));
+      lineOfSeq.push(li);
+      return mm;
     });
   });
+  return { chords:chords, lineOfSeq:lineOfSeq, sectionOfLine:sectionOfLine };
+}
+function songPracticeSteps(){
+  const song = activeSong();
+  const info = parseSongLines(song);
+  const steps = [];
+  let beat = 0;
+  song.bars.forEach((bar, barIdx) => {
+    const barBeats = bar.beats || song.beats;
+    barChords(bar, barBeats).forEach((seg, segIdx) => {
+      /* Wechsel im Takt: Textstelle mit genau diesem Akkord suchen,
+         damit die Markierung im Text immer zum großen Griff passt.
+         Die Takt-seq ist nur der Anker; Vorgriffe (Akkord kommt im
+         Takt schon vor der Textstelle) zeigen auf die letzte
+         passende Stelle, sonst auf die nächste. */
+      let seq = bar.seq + segIdx;
+      if (info.chords[seq] !== seg.name){
+        const order = [-1, -2, 1, 2, -3, 3];
+        for (const d of order){
+          if (info.chords[seq + d] === seg.name){ seq = seq + d; break; }
+        }
+      }
+      const last = steps[steps.length - 1];
+      if (last && last.chord === seg.name){
+        last.dur += seg.dur;   /* gleicher Griff bleibt ein Schritt */
+      } else {
+        steps.push({ chord:seg.name, seq:seq, dur:seg.dur,
+          barIdx:barIdx, barStartBeat:beat, barBeats:barBeats,
+          startBeat:beat + seg.at,
+          lineIdx:info.lineOfSeq[seq] !== undefined ? info.lineOfSeq[seq] : 0,
+          section:info.sectionOfLine[info.lineOfSeq[seq]] || "" });
+      }
+    });
+    beat += barBeats;
+  });
+  steps.totalBeats = beat;
   return steps;
 }
-function updateSongPlayLabel(){
-  const btn = $("#songPlayBtn"); if (!btn) return;
-  btn.textContent = practice.running ? "⏹ Üben stoppen"
-    : songPlay.running ? "⏹ Stopp"
-    : settings.listen ? (settings.wait ? "⏸ Schritt für Schritt üben" : "👂 Üben mit Lauschen")
-    : "▶ Lied vorspielen";
+function gripText(chord){
+  const frets = chordFrets(chord);
+  return fullChordName(chord) + (frets ? ' · Griff <b>' + frets.join("·") + "</b>" : "");
+}
+function setPaStatus(text, cls){
+  const box = $("#playAlongBox");
+  if (box) box.className = "playalong" + (cls === "ok" || cls === "wrong" ? " " + cls : "");
+  const el = $("#paStatus");
+  if (el) el.textContent = text;
+}
+/* Textzeile mit Akkorden darüber, aktiver Wechsel markiert */
+function renderLyricLine(lineIdx, activeSeq){
+  const song = activeSong();
+  const line = song.lines[lineIdx];
+  if (line === undefined || !line.trim()) return "";
+  let seq = 0;
+  for (let i = 0; i < lineIdx; i++)
+    seq += (song.lines[i].match(/\[[^\]]+\]/g) || []).length;
+  const parts = line.split(/(\[[^\]]+\])/).filter(x => x !== "");
+  let html = '<div class="song-line">', pending = null, pendingSeq = -1;
+  parts.forEach(part => {
+    if (part.startsWith("[")){
+      pending = transposeChord(part.slice(1, -1), transpose);
+      pendingSeq = seq++;
+      return;
+    }
+    const tokens = part.match(/\S+\s*|\s+/g) || [];
+    tokens.forEach(tok => {
+      const chord = pending, cs = pendingSeq;
+      pending = null; pendingSeq = -1;
+      let text = tok;
+      if (song.chordsOnly)   /* Takte als Punkte zählen: · · · · */
+        text = text.replace(/–/g, "·".repeat(song.beats));
+      html += '<span class="seg' + (cs === activeSeq ? " active" : "") + '">' +
+        (chord
+          ? '<span class="seg-chord">' + displayChord(chord) + "</span>"
+          : '<span class="seg-chord" aria-hidden="true">&nbsp;</span>') +
+        '<span class="seg-text">' + escHtml(text) + "</span></span>";
+    });
+  });
+  if (pending)
+    html += '<span class="seg' + (pendingSeq === activeSeq ? " active" : "") + '">' +
+      '<span class="seg-chord">' + displayChord(pending) + '</span>' +
+      '<span class="seg-text">&nbsp;</span></span>';
+  return html + "</div>";
+}
+function nextLyricText(lineIdx){
+  const song = activeSong();
+  for (let i = lineIdx + 1; i < song.lines.length; i++){
+    const line = song.lines[i];
+    if (!line.trim()) continue;
+    if (song.chordsOnly){
+      const names = [];
+      line.replace(/\[([^\]]+)\]/g, (m, c) => {
+        names.push(displayChord(transposeChord(c, transpose))); return m;
+      });
+      const label = (line.match(/^([^:\[]+):/) || [])[1];
+      return "Danach: " + (label ? label.trim() + " · " : "") + names.join(" → ");
+    }
+    return "Danach: " + line.replace(/\[[^\]]+\]/g, "");
+  }
+  return "";
+}
+function renderPaBeats(litIdx){
+  const n = activeSong().beats;
+  let html = "";
+  for (let i = 0; i < n; i++)
+    html += '<span class="beat-dot' + (i === litIdx ? " on" : "") + '"></span>';
+  $("#paBeatDots").innerHTML = html;
+}
+function showStepStage(idx, steps){
+  const step = steps[idx];
+  if (!step) return;
+  practice.idx = idx;
+  const next = steps[idx + 1];
+  $("#paNowName").textContent = displayChord(step.chord);
+  $("#paNowDiagram").innerHTML = chordDiagram(step.chord, 172);
+  $("#paNowSub").innerHTML = gripText(step.chord);
+  $("#paNextName").textContent = next ? displayChord(next.chord) : "✓";
+  $("#paNextDiagram").innerHTML = next ? chordDiagram(next.chord, 112) : "";
+  $("#paNextSub").innerHTML = next ? gripText(next.chord) : "letzter Griff";
+  $("#paMeta").textContent = "Griff " + (idx + 1) + "/" + steps.length +
+    " · Takt " + (step.barIdx + 1) + "/" + activeSong().bars.length +
+    (step.section ? " · " + step.section : "");
+  $("#paProgressFill").style.width =
+    Math.round(idx / Math.max(1, steps.length) * 100) + "%";
+  $("#paLyric").innerHTML = renderLyricLine(step.lineIdx, step.seq);
+  $("#paLyricNext").textContent = nextLyricText(step.lineIdx);
+  renderPaBeats(-1);
+  highlightSongChord(step.seq);
 }
 function practiceScoreText(){
-  return " (✓ " + practice.ok + " · ✗ " + practice.wrong + ")";
+  return practice.listenMode
+    ? " (✓ " + practice.ok + " · ✗ " + practice.wrong + ")" : "";
 }
+function renderPlayAlongIdle(reset){
+  if (practice.running) return;
+  idleSteps = songPracticeSteps();
+  practice.steps = idleSteps;
+  const idx = reset ? 0
+    : Math.max(0, Math.min(practice.idx || 0, idleSteps.length - 1));
+  showStepStage(idx, idleSteps);
+  setPaStatus(idx > 0
+    ? "Griff " + (idx + 1) + "/" + idleSteps.length +
+      " – ▶ Mitspielen startet ab hier."
+    : activeSong().chordsOnly
+      ? "▶ Mitspielen: Akkordfolge im Tempo, Griff für Griff."
+      : "▶ Mitspielen: Griffe kommen nacheinander im Tempo, Text darunter.", "");
+  updateSongPlayLabel();
+}
+function updateSongPlayLabel(){
+  const btn = $("#playAlongBtn");
+  if (btn) btn.textContent = practice.running ? "⏹ Stopp"
+    : settings.listen ? (settings.wait ? "⏸ Mitspielen · Warten" : "👂 Mitspielen · Lauschen")
+    : "▶ Mitspielen";
+  const vb = $("#songPlayBtn");
+  if (vb) vb.textContent = songPlay.running ? "⏹ Vorspielen stoppen" : "▶ Vorspielen";
+}
+function clearPracticeTimers(){
+  if (practice.schedTimer) clearTimeout(practice.schedTimer);
+  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+  (practice.timeouts || []).forEach(clearTimeout);
+  practice.schedTimer = null; practice.advanceTimer = null; practice.timeouts = [];
+}
+/* --- Im Tempo: Ereignisse (Griffwechsel, Klick, Melodie) auf einer Zeitachse --- */
+function startTimedFrom(idx, countIn){
+  clearPracticeTimers();
+  const song = activeSong();
+  const steps = practice.steps;
+  const step = steps[idx];
+  if (!step){ finishSongPractice(); return; }
+  practice.mode = "timed";
+  practice.beatDur = 60 / settings.songBpm;
+  practice.totalBeats = steps.totalBeats || (step.startBeat + step.dur);
+  const startBeat = step.startBeat;
+  const barStarts = new Set();
+  let bb = 0;
+  song.bars.forEach(bar => { barStarts.add(Math.round(bb * 100) / 100); bb += bar.beats || song.beats; });
+  const events = [];
+  steps.forEach((st, i) => {
+    if (i >= idx) events.push({ beat:st.startBeat, type:"step", idx:i });
+  });
+  for (let b = Math.ceil(startBeat - 0.001); b < practice.totalBeats - 0.001; b++)
+    events.push({ beat:b, type:"click", accent:barStarts.has(b) });
+  buildSongEvents(song).events.forEach(ev => {
+    if (ev.type === "note" && ev.beat >= startBeat - 0.001)
+      events.push({ beat:ev.beat, type:"note", midi:ev.midi, dur:ev.dur });
+  });
+  events.sort((a, b) => a.beat - b.beat ||
+    (a.type === "step" ? -1 : b.type === "step" ? 1 : 0));
+  practice.events = events;
+  practice.evIdx = 0;
+  const countBeats = countIn ? song.beats : 0;
+  practice.startAt = audioCtx.currentTime + 0.08 +
+    countBeats * practice.beatDur - startBeat * practice.beatDur;
+  showStepStage(idx, steps);
+  for (let i = 0; i < countBeats; i++){
+    const when = practice.startAt + (startBeat - countBeats + i) * practice.beatDur;
+    if (settings.playClick) click(when, i === 0);
+    practice.timeouts.push(setTimeout(() => {
+      if (practice.running)
+        setPaStatus("Vorzähler (" + song.time + "): " + (countBeats - i) +
+          " … gleich " + displayChord(step.chord) + " spielen.", "wait");
+    }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+  }
+  if (!countIn && practice.listenMode)
+    setListenTarget(step.chord, practiceVerdict);
+  timedSchedule();
+}
+function timedSchedule(){
+  if (!practice.running || practice.mode !== "timed") return;
+  const ahead = audioCtx.currentTime + 0.45;
+  while (practice.evIdx < practice.events.length){
+    const ev = practice.events[practice.evIdx];
+    const when = practice.startAt + ev.beat * practice.beatDur;
+    if (when > ahead) break;
+    practice.evIdx++;
+    if (ev.type === "step"){
+      const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+      practice.timeouts.push(setTimeout(() => {
+        if (!practice.running || practice.mode !== "timed") return;
+        const st = practice.steps[ev.idx];
+        showStepStage(ev.idx, practice.steps);
+        if (practice.listenMode) setListenTarget(st.chord, practiceVerdict);
+        const nx = practice.steps[ev.idx + 1];
+        setPaStatus("▶ " + (st.section ? st.section + " · " : "") +
+          displayChord(st.chord) + " spielen" +
+          (nx ? " → dann " + displayChord(nx.chord) : " · letzter Griff") +
+          practiceScoreText(), "");
+      }, delay));
+    } else if (ev.type === "click"){
+      if (settings.playClick && when >= audioCtx.currentTime - 0.05)
+        click(Math.max(when, audioCtx.currentTime), ev.accent);
+    } else if (ev.type === "note"){
+      if ($("#melodyToggle").checked && !activeSong().chordsOnly &&
+          when >= audioCtx.currentTime - 0.05)
+        playMelodyNote(ev.midi, Math.max(when, audioCtx.currentTime),
+          ev.dur * practice.beatDur);
+    }
+  }
+  const curBeat = (audioCtx.currentTime - practice.startAt) / practice.beatDur;
+  if (curBeat >= 0){
+    $("#paProgressFill").style.width =
+      Math.min(100, Math.max(0, curBeat / practice.totalBeats * 100)) + "%";
+    const st = practice.steps[practice.idx];
+    if (st && curBeat >= st.startBeat)
+      renderPaBeats(Math.max(0, Math.min(activeSong().beats - 1,
+        Math.floor(curBeat - st.barStartBeat))));
+  }
+  if (practice.evIdx >= practice.events.length &&
+      curBeat >= practice.totalBeats - 0.001){
+    finishSongPractice();
+    return;
+  }
+  practice.schedTimer = setTimeout(timedSchedule, 90);
+}
+/* --- ⏸ Warten: nächster Griff erst nach ✓ OK --- */
 function practicePrompt(){
   const step = practice.steps[practice.idx];
   if (!step){ finishSongPractice(); return; }
-  highlightSongChord(step.seq);
-  const box = $("#practiceBox");
-  box.hidden = false;
-  box.className = "practice-box";
-  $("#practiceDiagram").innerHTML = chordDiagram(step.chord, 84);
-  $("#practiceSkip").hidden = false;
-  $("#practiceText").textContent =
-    (settings.wait ? "⏸ Schritt " : "👂 Schritt ") +
-    (practice.idx + 1) + "/" + practice.steps.length + ": Spiele " +
-    displayChord(step.chord) +
-    (settings.wait ? " – ich warte, bis der Griff OK ist." : ".") +
-    practiceScoreText();
+  showStepStage(practice.idx, practice.steps);
   setListenTarget(step.chord, practiceVerdict);
-  if (practice.timer) clearTimeout(practice.timer);
-  if (!settings.wait){
-    /* Ohne Warten: nach einer Weile geht es auch ohne OK weiter */
-    const beatDur = 60 / settings.songBpm;
-    const ms = Math.max(4000, Math.min(12000, step.dur * beatDur * 2000));
-    practice.timer = setTimeout(() => {
-      if (!practice.running) return;
-      practice.wrong++;
-      practice.idx++;
-      const next = practice.steps[practice.idx];
-      if (next) practicePrompt();
-      else finishSongPractice();
-      if (next)
-        $("#practiceText").textContent = "⏭ Weiter ohne OK – jetzt " +
-          displayChord(next.chord) + " spielen." + practiceScoreText();
-    }, ms);
-  }
+  setPaStatus("⏸ Spiele " + displayChord(step.chord) +
+    " – ich warte, bis der Griff OK ist." + practiceScoreText(), "wait");
 }
 function practiceVerdict(result){
   if (!practice.running) return;
   const step = practice.steps[practice.idx];
   if (!step) return;
-  const box = $("#practiceBox");
-  if (result.verdict === "ok"){
-    practice.ok++;
-    if (practice.timer) clearTimeout(practice.timer);
-    box.className = "practice-box ok";
-    $("#practiceText").textContent = verdictText(result, step.chord) +
-      " Weiter geht's …" + practiceScoreText();
-    setListenTarget(null);
-    practice.advanceTimer = setTimeout(() => {
-      if (!practice.running) return;
-      practice.idx++;
-      practicePrompt();
-    }, 900);
-  } else {
-    if (result.verdict === "wrong") practice.wrong++;
-    box.className = "practice-box " + verdictClass(result);
-    $("#practiceText").textContent = verdictText(result, step.chord) +
-      practiceScoreText();
+  if (practice.mode === "wait"){
+    if (result.verdict === "ok"){
+      practice.ok++;
+      setPaStatus(verdictText(result, step.chord) + " Weiter geht's …" +
+        practiceScoreText(), "ok");
+      setListenTarget(null);
+      practice.advanceTimer = setTimeout(() => {
+        if (!practice.running) return;
+        practice.idx++;
+        practicePrompt();
+      }, 900);
+    } else {
+      if (result.verdict === "wrong") practice.wrong++;
+      setPaStatus(verdictText(result, step.chord) + practiceScoreText(),
+        verdictClass(result));
+    }
+    return;
   }
+  /* Im Tempo mit Lauschen: zählen, aber nicht anhalten.
+     Ein späteres ✓ im selben Griff korrigiert ein ✗. */
+  const idx = practice.idx;
+  if (result.verdict === "ok"){
+    if (practice.scored[idx] === "wrong") practice.wrong--;
+    if (practice.scored[idx] !== "ok") practice.ok++;
+    practice.scored[idx] = "ok";
+  } else if (result.verdict === "wrong" && !practice.scored[idx]){
+    practice.wrong++;
+    practice.scored[idx] = "wrong";
+  }
+  setPaStatus(verdictText(result, step.chord) + practiceScoreText(),
+    verdictClass(result));
 }
-async function startSongPractice(){
+async function startPlayAlong(){
   ensureAudio(); if (!audioCtx) return;
-  const ok = await ensureMic("listen");
-  if (!ok) return;                         /* Fehler steht schon in der Anzeige */
+  if (settings.listen){
+    const ok = await ensureMic("listen");
+    if (!ok) return;   /* Fehler steht schon in der Anzeige */
+  }
   stopSongPlay(false); stopAutoScroll();
-  practice = { running:true, steps:songPracticeSteps(), idx:0, ok:0, wrong:0,
-               timer:null, advanceTimer:null };
-  $("#songPlayStatus").textContent = settings.wait
-    ? "⏸ Warten an: nächster Akkord erst nach ✓ OK."
-    : "👂 Lauschen an: jeder Griff wird geprüft.";
-  updateSongPlayLabel();
-  practicePrompt();
-}
-function finishSongPractice(){
-  practice.running = false;
-  if (practice.timer) clearTimeout(practice.timer);
-  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
-  $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
-  const box = $("#practiceBox");
-  box.hidden = false;
-  box.className = "practice-box ok";
-  $("#practiceDiagram").innerHTML = "";
-  $("#practiceSkip").hidden = true;
-  $("#practiceText").textContent = "✓ Lied geschafft!" + practiceScoreText() +
-    " Nochmal? ▶ Üben antippen.";
+  const startIdx = Math.max(0, Math.min(practice.idx || 0,
+    songPracticeSteps().length - 1));
+  practice = { running:true, steps:songPracticeSteps(), idx:startIdx,
+    ok:0, wrong:0, scored:{}, mode:"timed", listenMode:!!settings.listen,
+    events:[], evIdx:0, startAt:0, totalBeats:0, beatDur:60 / settings.songBpm,
+    schedTimer:null, advanceTimer:null, timeouts:[] };
   $("#songPlayStatus").textContent = "";
   updateSongPlayLabel();
-  refreshListenIdle("lieder");
+  if (settings.listen && settings.wait){
+    practice.mode = "wait";
+    practicePrompt();
+  } else {
+    startTimedFrom(startIdx, true);
+  }
+}
+function startSongPractice(){ return startPlayAlong(); }
+function finishSongPractice(){
+  clearPracticeTimers();
+  practice.running = false;
+  setListenTarget(null);
+  $("#paProgressFill").style.width = "100%";
+  $("#paNextName").textContent = "✓";
+  $("#paNextDiagram").innerHTML = "";
+  $("#paNextSub").textContent = "Ende";
+  renderPaBeats(-1);
+  setPaStatus("✓ Geschafft!" + practiceScoreText() +
+    " Nochmal? ▶ Mitspielen antippen.", "ok");
+  updateSongPlayLabel();
 }
 function stopSongPractice(finished){
   if (!practice.running) return;
+  clearPracticeTimers();
   practice.running = false;
-  if (practice.timer) clearTimeout(practice.timer);
-  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+  setListenTarget(null);
   $$("#songBox .seg-chord").forEach(el => el.classList.remove("playing"));
-  $("#practiceBox").hidden = true;
-  $("#songPlayStatus").textContent = finished ? "" : "Üben gestoppt.";
+  renderPlayAlongIdle(true);
+  if (!finished)
+    setPaStatus("Mitspielen gestoppt – ▶ startet von vorn, ◀ ▶ blättert durch die Griffe.", "");
   updateSongPlayLabel();
+  if (settings.listen && typeof refreshListenIdle === "function" &&
+      $("#panel-lieder").classList.contains("active"))
+    refreshListenIdle("lieder");
 }
-$("#practiceSkip").addEventListener("click", () => {
-  if (!practice.running) return;
-  if (practice.timer) clearTimeout(practice.timer);
-  if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
-  practice.wrong++;
-  practice.idx++;
-  practicePrompt();
-});
+function jumpStep(delta){
+  const steps = practice.running ? practice.steps : idleSteps;
+  if (!steps.length) return;
+  const target = practice.idx + delta;
+  if (!practice.running){
+    const idx = Math.max(0, Math.min(target, steps.length - 1));
+    showStepStage(idx, steps);
+    setPaStatus("Griff " + (idx + 1) + "/" + steps.length +
+      " – ▶ Mitspielen startet ab hier.", "");
+    if (settings.listen) refreshListenIdle("lieder");
+    return;
+  }
+  if (target >= steps.length){ finishSongPractice(); return; }
+  const idx = Math.max(0, target);
+  delete practice.scored[idx];
+  if (practice.mode === "wait"){
+    if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+    practice.idx = idx;
+    practicePrompt();
+  } else {
+    startTimedFrom(idx, false);
+  }
+}
+$("#paPrev").addEventListener("click", () => jumpStep(-1));
+$("#paNext").addEventListener("click", () => jumpStep(1));
+$("#playAlongBtn").addEventListener("click", () =>
+  practice.running ? stopSongPractice(false) : startPlayAlong());
 $("#songPlayBtn").addEventListener("click", () => {
-  if (practice.running) stopSongPractice(false);
-  else if (songPlay.running) stopSongPlay(false);
-  else if (settings.listen) startSongPractice();
-  else startSongPlay();
+  if (songPlay.running) stopSongPlay(false);
+  else { stopSongPractice(false); startSongPlay(); }
 });
+$("#paClickToggle").checked = !!settings.playClick;
+$("#paClickToggle").addEventListener("change", e => {
+  settings.playClick = e.target.checked;
+  store.set("playClick", settings.playClick);
+});
+let tempoRestartTimer = null;
 $("#songBpm").addEventListener("input", e => {
   settings.songBpm = Number(e.target.value); store.set("songBpm", settings.songBpm);
   $("#songBpmVal").textContent = settings.songBpm + " BPM";
+  if (practice.running && practice.mode === "timed"){
+    clearTimeout(tempoRestartTimer);
+    tempoRestartTimer = setTimeout(() => {
+      if (practice.running && practice.mode === "timed")
+        startTimedFrom(practice.idx, false);
+    }, 400);
+  }
 });
 $("#songPattern").addEventListener("change", e => {
   settings.songPattern = e.target.value; store.set("songPattern", settings.songPattern);
@@ -2959,6 +3463,7 @@ function loadArchiveSong(song, autoplay){
   $("#transposeVal").textContent = "0";
   applySongDefaults(); renderSong(); showTab("lieder");
   $("#songPlayStatus").textContent = "📂 Aus dem Archiv geladen: " + song.title;
+  refreshListenIdle("lieder");
   if (autoplay) startSongPlay();
 }
 async function importMidiFiles(files){
@@ -3746,7 +4251,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjggwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY4IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjkgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY5IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
