@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v4 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v6 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -305,6 +305,19 @@
   .pro-bar .wake{min-height:38px; font-weight:750; font-size:.95rem; gap:7px}
   .pro-bar .vol-row{order:3; flex-basis:100%}
   .hq-status{font-weight:800; color:var(--wood-dark); min-width:2.6em}
+  .icon-btn.ready{border-color:var(--accent); background:var(--accent-soft)}
+  .install-status{font-weight:750; color:var(--wood-dark); margin-top:10px; line-height:1.5}
+  .sheet a{color:var(--wood-dark); font-weight:700}
+  /* Kurze Rückmeldung unten – jede Aktion zeigt sichtbar eine Reaktion */
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); z-index:120; max-width:min(92vw,480px);
+    background:var(--card2); color:var(--ink); border:1px solid var(--accent); border-radius:14px;
+    padding:12px 18px; font-weight:750; line-height:1.45; text-align:center;
+    box-shadow:0 14px 40px rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
   .pro-vol{flex:1; min-width:150px}
   .pro-vol input{min-height:40px}
   body[data-mode="simple"] .pro-bar{display:none !important}
@@ -378,7 +391,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v4">v4</span></div>
+        <span class="version-pill" data-version title="Version v6">v6</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -400,7 +413,7 @@
       <label class="wake"><span>✨ HQ-Klang</span>
         <span class="switch"><input type="checkbox" id="hqTogglePro" aria-label="HQ-Klang einschalten"><span class="track"></span></span>
       </label>
-      <span class="hq-status" id="hqStatus">aus</span>
+      <span class="hq-status" id="hqStatus" aria-live="polite">aus</span>
       <div class="vol-row pro-vol">
         <label for="volumePro">Lautstärke</label>
         <input type="range" id="volumePro" min="0" max="100" step="1" value="80">
@@ -626,20 +639,25 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v4</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v6</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Alle Lieder sind gemeinfreie Traditionals. Einstellungen bleiben auf diesem Gerät gespeichert.
+  ✨ HQ-Klang (nur Pro): echte Aufnahmen der
+  <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
+  (Flight Fireball Tenor, aufgenommen von Mateusz Dąbrowski),
+  Lizenz <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.
 </footer>
 
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v4</span></h3>
+    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v6</span></h3>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
       Tippe auf „App installieren“. Falls der Browser keinen Installationsdialog anbietet:
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
       iPhone/iPad (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
       Danach startet die Ukulele-App wie eine echte App im Vollbild und geht auch offline.</p>
     <button class="btn" id="menuInstallBtn">📲 App installieren</button>
+    <p class="install-status" id="installStatus" aria-live="polite"></p>
     <button class="btn secondary" id="menuReloadBtn">🔄 Neu laden – neue Version holen</button>
     <p class="sheet-sub">Lädt die App frisch vom Server und umgeht dabei den Zwischenspeicher (Cache). Hilft, wenn eine neue Version noch nicht ankommt. Deine Einstellungen bleiben erhalten.</p>
     <div class="sheet-row">
@@ -650,13 +668,25 @@
     </div>
     <div class="sheet-row">
       <label class="wake" style="flex:1; justify-content:space-between">
-        <span>✨ HQ-Klang</span>
-        <span class="switch"><input type="checkbox" id="hqToggle" aria-label="HQ-Klang einschalten"><span class="track"></span></span>
+        <span>✨ HQ-Klang <small>(nur Pro)</small></span>
+        <span class="switch"><input type="checkbox" id="hqToggle" aria-label="HQ-Klang einschalten (nur Pro)"><span class="track"></span></span>
       </label>
     </div>
-    <p class="sheet-sub">HQ = verbesserte Zupf-Synthese mit längerem Ausklingen und Hall.
-      In der Pro-Ansicht steht der Schalter direkt oben. Ehrlich gesagt: keine aufgenommenen
-      Samples, dafür lädt nichts nach und es geht auch offline.</p>
+    <p class="install-status" id="hqMenuStatus" aria-live="polite"></p>
+    <p class="sheet-sub"><strong>HQ = echte Ukulele-Aufnahmen</strong> statt Synthese:
+      13 Töne (C4–C6) plus „Chuck“ (gedämpfter Anschlag), aufgenommen von Mateusz Dąbrowski
+      auf einer Flight Fireball (Tenor) für das FreePats-Projekt.
+      Lizenz: <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>
+      – frei verwendbar, keine Namensnennung nötig.
+      Quelle: <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">freepats.zenvoid.org/GuitarFamily/ukulele.html</a>
+      Die Aufnahmen werden direkt aus dem GitHub-Repo
+      <a href="https://github.com/freepats/ukulele1" target="_blank" rel="noopener">freepats/ukulele1</a>
+      geladen (über das jsDelivr-CDN, Ausweichweg: raw.githubusercontent.com) –
+      sie müssen also nicht als Dateien neben der App liegen und funktionieren
+      auch auf GitHub Pages. Zusammen ca. 2,4&nbsp;MB.
+      Geladen wird nur in der <strong>Pro</strong>-Ansicht und erst beim Einschalten –
+      in Simple und beim Start lädt nichts. Während des Ladens und falls etwas nicht
+      lädt, spielt automatisch die Zupf-Synthese weiter, kein Ton geht verloren.</p>
     <div class="sheet-row">
       <div class="vol-row">
         <label for="volume">Lautstärke</label>
@@ -670,6 +700,8 @@
     <button class="btn secondary" id="menuClose">Schließen</button>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Akkord-Pop-up -->
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="popupName">
@@ -686,7 +718,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v4";
+const APP_VERSION = "v6";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -792,16 +824,185 @@ function ensureAudio(){
     }
     conv.buffer = ir;
     reverbGain = audioCtx.createGain();
-    reverbGain.gain.value = settings.hq ? 0.38 : 0;
+    reverbGain.gain.value = hqActive() ? 0.22 : 0;
     masterGain.connect(conv); conv.connect(reverbGain); reverbGain.connect(audioCtx.destination);
   }
   if (audioCtx.state === "suspended") audioCtx.resume();
   return audioCtx;
 }
+/* ---------- ✨ HQ-Klang: echte CC0-Samples (nur Pro, lazy) ----------
+   FreePats „Ukulele“ (Version 2026-08-11): Flight Fireball Tenor,
+   aufgenommen von Mateusz Dąbrowski, Lizenz CC0 1.0 (gemeinfrei,
+   keine Namensnennung nötig). Quelle:
+   https://freepats.zenvoid.org/GuitarFamily/ukulele.html
+   13 Töne C4–C6 (FLAC) + Chuck (gedämpfter Anschlag, WAV).
+   Die Dateien liegen NICHT neben der App, sondern werden direkt aus
+   dem GitHub-Repo freepats/ukulele1 geladen – so funktioniert HQ
+   auch im eigenen GitHub-Pages-Repo, ohne dass Sample-Dateien
+   mitkopiert werden müssen. Erster Weg: jsDelivr-CDN, Ausweichweg:
+   raw.githubusercontent.com; beide mit CORS (Access-Control-Allow-
+   Origin: *), beide auf denselben festen Commit gepinnt (Stand
+   2026-08-11), damit sich die Dateien nicht unbemerkt ändern.
+   Zusammen ca. 2,4 MB. Geladen wird erst, wenn HQ in der
+   Pro-Ansicht eingeschaltet wird (oder beim ersten Ton danach) –
+   in Simple und beim Seitenstart lädt nichts. Fehlt ein Sample oder
+   lädt es nicht, spielt für diesen Ton die Synthese (Fallback),
+   damit nie ein Ton verloren geht. tune = Feinstimmung in Cent
+   aus der Original-SFZ-Datei. */
+const HQ_COMMIT = "86d345f6f7b79a106ace98eca0da19b087786dba";
+const HQ_SOURCES = [
+  "https://cdn.jsdelivr.net/gh/freepats/ukulele1@" + HQ_COMMIT + "/samples/",
+  "https://raw.githubusercontent.com/freepats/ukulele1/" + HQ_COMMIT + "/samples/"
+];
+const HQ_SAMPLES = [
+  { midi:60, tune:-5,  file:"C4.flac" },  { midi:62, tune:-8,  file:"D4.flac" },
+  { midi:64, tune:-2,  file:"E4.flac" },  { midi:66, tune:-11, file:"F#4.flac" },
+  { midi:67, tune:-1,  file:"G4.flac" },  { midi:69, tune:0,   file:"A4.flac" },
+  { midi:71, tune:0,   file:"B4.flac" },  { midi:73, tune:0,   file:"C#5.flac" },
+  { midi:75, tune:3,   file:"D#5.flac" }, { midi:77, tune:4,   file:"F5.flac" },
+  { midi:79, tune:6,   file:"G5.flac" },  { midi:81, tune:8,   file:"A5.flac" },
+  { midi:84, tune:4,   file:"C6.flac" }
+];
+const HQ_TOTAL = HQ_SAMPLES.length + 1;   /* + Chuck */
+let hqState = "aus";        /* aus | laedt | bereit | fehler */
+let hqBuffers = {};         /* midi -> AudioBuffer */
+let hqChuckBuffer = null;
+let hqLoadedCount = 0, hqFailedCount = 0, hqLoadPromise = null;
+
+function hqActive(){ return settings.mode === "pro" && !!settings.hq; }
+function hqStatusText(){
+  if (settings.mode !== "pro") return settings.hq ? "nur in Pro" : "aus · nur Pro";
+  if (!settings.hq) return "aus";
+  if (hqState === "laedt") return "lädt … " + hqLoadedCount + "/" + HQ_TOTAL;
+  if (hqState === "bereit")
+    return hqFailedCount ? "an ✓ (" + (HQ_TOTAL - hqFailedCount) + "/" + HQ_TOTAL + ")" : "an ✓ CC0";
+  if (hqState === "fehler") return "⚠ lädt nicht – Synthese";
+  return "an · lädt beim 1. Ton";
+}
+function updateHQStatus(){
+  const text = hqStatusText();
+  const a = document.querySelector("#hqStatus"), b = document.querySelector("#hqMenuStatus");
+  if (a) a.textContent = text;
+  if (b) b.textContent = "✨ HQ-Klang: " + text +
+    (settings.mode !== "pro" ? " – oben auf „Pro“ tippen, dann hier oder oben einschalten." : "");
+  const t1 = document.querySelector("#hqToggle"), t2 = document.querySelector("#hqTogglePro");
+  if (t1){ t1.checked = !!settings.hq; t1.disabled = settings.mode !== "pro"; }
+  if (t2) t2.checked = !!settings.hq;
+  if (reverbGain && audioCtx)
+    reverbGain.gain.setTargetAtTime(hqActive() ? 0.22 : 0, audioCtx.currentTime, 0.1);
+}
+function decodeSample(arrayBuffer){
+  return new Promise((resolve, reject) => {
+    const p = audioCtx.decodeAudioData(arrayBuffer, resolve, reject);
+    if (p && p.catch) p.catch(reject);
+  });
+}
+/* Eine Datei laden: erst CDN, bei Netz-/HTTP-Fehler der Ausweichweg.
+   „#“ im Dateinamen (F#4.flac) muss URL-kodiert werden (%23).
+   Kann der Browser das Format nicht dekodieren, hilft der zweite
+   Weg mit denselben Bytes nicht – dann gleich Synthese-Fallback. */
+async function fetchSample(file){
+  let lastError = null;
+  for (const base of HQ_SOURCES){
+    try{
+      const ctrl = ("AbortController" in window) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+      let res;
+      try{
+        res = await fetch(base + encodeURIComponent(file),
+          { mode:"cors", credentials:"omit", signal: ctrl ? ctrl.signal : undefined });
+      }finally{ if (timer) clearTimeout(timer); }
+      if (!res.ok) throw new Error(file + ": HTTP " + res.status);
+      const bytes = await res.arrayBuffer();
+      try{
+        return await decodeSample(bytes);
+      }catch(decodeError){
+        decodeError.hqNoRetry = true;
+        throw decodeError;
+      }
+    }catch(e){
+      if (e && e.hqNoRetry) throw e;
+      lastError = e;   /* nächster Weg */
+    }
+  }
+  throw lastError || new Error(file + ": konnte nicht geladen werden");
+}
+/* Samples laden (einmalig, mit Fortschritt). demo = danach C vorspielen. */
+function loadHQSamples(demo){
+  if (!ensureAudio()) return Promise.resolve(false);
+  if (hqState === "bereit"){ if (demo && hqActive()) playChord("C", "strum"); return Promise.resolve(true); }
+  if (hqLoadPromise){
+    if (demo) hqLoadPromise.then(ok => { if (ok && hqActive()) playChord("C", "strum"); });
+    return hqLoadPromise;
+  }
+  const jobs = HQ_SAMPLES.filter(s => !hqBuffers[s.midi])
+      .map(s => ({ file:s.file, midi:s.midi }))
+    .concat(hqChuckBuffer ? [] : [{ file:"chuck.wav", midi:null }]);
+  hqState = "laedt";
+  hqLoadedCount = HQ_TOTAL - jobs.length;   /* schon Geladenes nicht erneut holen */
+  hqFailedCount = 0;
+  updateHQStatus();
+  let next = 0;
+  async function worker(){
+    while (next < jobs.length){
+      const job = jobs[next++];
+      try{
+        const buf = await fetchSample(job.file);
+        if (job.midi === null) hqChuckBuffer = buf; else hqBuffers[job.midi] = buf;
+      }catch(e){ hqFailedCount++; }
+      hqLoadedCount++;
+      updateHQStatus();
+    }
+  }
+  hqLoadPromise = Promise.all([worker(), worker(), worker(), worker()]).then(() => {
+    const pitched = Object.keys(hqBuffers).length;
+    hqState = pitched >= 8 ? "bereit" : "fehler";   /* sonst ehrlich Synthese */
+    hqLoadPromise = null;
+    updateHQStatus();
+    if (hqState === "bereit" && demo && hqActive()) playChord("C", "strum");
+    return hqState === "bereit";
+  });
+  return hqLoadPromise;
+}
+/* Einen Ton mit dem nächstgelegenen Sample spielen (Tonhöhe per
+   playbackRate angepasst). false = kein passendes Sample → Synthese. */
+function playSample(freq, when, velocity){
+  const midi = 69 + 12 * Math.log2(freq / 440);
+  if (!(midi >= 53 && midi <= 91)) return false;
+  let best = null;
+  HQ_SAMPLES.forEach(s => {
+    if (!hqBuffers[s.midi]) return;
+    if (!best || Math.abs(s.midi - midi) < Math.abs(best.midi - midi)) best = s;
+  });
+  if (!best) return false;
+  const rate = Math.pow(2, (midi - best.midi) / 12 + best.tune / 1200);
+  if (rate < 0.45 || rate > 2.2) return false;
+  const src = audioCtx.createBufferSource();
+  src.buffer = hqBuffers[best.midi];
+  src.playbackRate.value = rate;
+  const g = audioCtx.createGain();
+  g.gain.value = (velocity || 0.85) * 1.12;
+  src.connect(g); g.connect(masterGain);
+  src.start(when);
+  src.stop(when + src.buffer.duration / rate + 0.1);
+  return true;
+}
+/* „Chuck“: gedämpfter Anschlag auf den Pausen-Schlägen (nur HQ) */
+function playChuck(when, vol){
+  if (!hqActive() || hqState !== "bereit" || !hqChuckBuffer || !ensureAudio()) return;
+  const t = when || audioCtx.currentTime;
+  const src = audioCtx.createBufferSource();
+  src.buffer = hqChuckBuffer;
+  const g = audioCtx.createGain();
+  g.gain.value = 0.5 * (vol || 1);
+  src.connect(g); g.connect(masterGain);
+  src.start(t); src.stop(t + hqChuckBuffer.duration + 0.05);
+}
+
 /* Eine gezupfte Saite: Rauschimpuls läuft durch eine rückgekoppelte
    Verzögerungsleitung (Karplus-Strong) – klingt wie eine Nylonsaite. */
 function pluckBuffer(freq){
-  const hq = !!settings.hq;
+  const hq = hqActive();
   const key = Math.round(freq * 10) + (hq ? "_hq" : "");
   if (bufferCache[key]) return bufferCache[key];
   const sr = audioCtx.sampleRate, dur = hq ? 3.6 : 2.6;
@@ -828,17 +1029,24 @@ function pluckBuffer(freq){
   bufferCache[key] = buf;
   return buf;
 }
+/* Rückgabe true = echtes HQ-Sample gespielt, false = Synthese */
 function pluck(freq, when, velocity){
-  if (!ensureAudio()) return;
+  if (!ensureAudio()) return false;
   const t = when || audioCtx.currentTime;
+  if (hqActive()){
+    if (hqState === "aus") loadHQSamples(false);   /* lazy: erst beim 1. Ton */
+    if (hqState === "bereit" && playSample(freq, t, velocity)) return true;
+    /* lädt noch / Fehler / Ton außerhalb: Synthese, kein Ton geht verloren */
+  }
   const src = audioCtx.createBufferSource();
   src.buffer = pluckBuffer(freq);
   const g = audioCtx.createGain();
   g.gain.setValueAtTime(velocity || 0.85, t);
-  const tail = settings.hq ? 3.4 : 2.4;
+  const tail = hqActive() ? 3.4 : 2.4;
   g.gain.exponentialRampToValueAtTime(0.001, t + tail);
   src.connect(g); g.connect(masterGain);
   src.start(t); src.stop(t + tail + 0.2);
+  return false;
 }
 function stringFreq(stringIdx, fret){
   return STRINGS[stringIdx].freq * Math.pow(2, fret / 12);
@@ -865,7 +1073,7 @@ function playChord(name, mode, when, vol){
 function playMelodyNote(midi, when, durSec){
   if (!ensureAudio()) return;
   const freq = 440 * Math.pow(2, (midi - 69) / 12);
-  pluck(freq, when, 1.05);
+  if (pluck(freq, when, 1.05)) return;   /* echtes Sample trägt allein */
   const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
   osc.type = "sine"; osc.frequency.value = freq;
   const hold = Math.max(0.18, Math.min(durSec || 0.5, 1.4));
@@ -1230,6 +1438,7 @@ function trainerTick(){
       const nowChord = trainer.bar % 2 === 0 ? $("#chordA").value : $("#chordB").value;
       if (sym === "↓") playChord(nowChord, "strum");
       if (sym === "↑") playChord(nowChord, "aufschlag");
+      if (sym === "–") playChuck(null, 0.7);   /* nur mit HQ-Samples hörbar */
     }
     trainer.step++;
     trainer.nextTime += beatDur * 1000 / p.perBeat;
@@ -1549,7 +1758,7 @@ function strumStepsFor(song, barBeats){
     const seq = song.time === "6/8" ? ["↓","↑","↑","↓","↑","↑"]
       : barBeats === 3 ? ["↓","–","↓","↑","–","↑"]
       : ["↓","–","↓","↑","–","↑","↓","↑"];
-    seq.forEach((dir, i) => { if (dir !== "–" && i / 2 < barBeats) steps.push({ at:i / 2, dir:dir }); });
+    seq.forEach((dir, i) => { if (i / 2 < barBeats) steps.push({ at:i / 2, dir:dir }); });
   }
   return steps;
 }
@@ -1605,7 +1814,8 @@ function songPlaySchedule(){
       if ($("#melodyToggle").checked)
         playMelodyNote(ev.midi, when, ev.dur * songPlay.beatDur);
     } else if (ev.type === "strum"){
-      playChord(ev.chord, ev.dir === "↑" ? "aufschlag" : "strum", when, 0.34);
+      if (ev.dir === "–") playChuck(when, 0.34);   /* nur mit HQ-Samples hörbar */
+      else playChord(ev.chord, ev.dir === "↑" ? "aufschlag" : "strum", when, 0.34);
     } else if (ev.type === "bar"){
       const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
       songPlay.timeouts.push(setTimeout(() => {
@@ -2076,24 +2286,50 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closePopup()
 
 
 /* ---------- Simple | Pro, ⋮-Menü, App installieren (PWA) ---------- */
-function applyMode(mode){
+/* Kurze sichtbare Rückmeldung unten (Toast) */
+let toastTimer = null;
+function showToast(msg){
+  const t = $("#toast"); if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4500);
+}
+function applyMode(mode, fromUser){
   settings.mode = mode === "pro" ? "pro" : "simple";
   document.body.dataset.mode = settings.mode;
   $$("[data-mode-btn]").forEach(b =>
     b.setAttribute("aria-pressed", b.dataset.modeBtn === settings.mode ? "true" : "false"));
   store.set("mode", settings.mode);
+  updateHQStatus();
+  /* HQ nur Pro: Wechsel nach Pro mit eingeschaltetem HQ lädt die
+     Samples (sichtbarer Fortschritt oben), Simple lädt nie etwas. */
+  if (fromUser && hqActive() && hqState !== "bereit") loadHQSamples(false);
 }
-$$("[data-mode-btn]").forEach(b => b.addEventListener("click", () => applyMode(b.dataset.modeBtn)));
-$("#menuBtn").addEventListener("click", () => $("#menuOverlay").classList.add("show"));
-/* HQ-Klang: Schalter in der Pro-Leiste (sichtbar) und im Menü, synchron */
+$$("[data-mode-btn]").forEach(b =>
+  b.addEventListener("click", () => applyMode(b.dataset.modeBtn, true)));
+function openMenu(){
+  $("#menuOverlay").classList.add("show");
+  const sheet = $("#menuOverlay .sheet");
+  if (sheet) sheet.scrollTop = 0;
+  updateHQStatus();
+  updateInstallStatus();
+}
+$("#menuBtn").addEventListener("click", openMenu);
+/* HQ-Klang: Schalter in der Pro-Leiste und im Menü, synchron.
+   Nur in Pro wirksam; Einschalten lädt die CC0-Samples (Fortschritt
+   in der Statusanzeige), danach spielt ein C-Akkord als Hörprobe.
+   Ausschalten spielt die Synthese als Vergleich. */
 function setHQ(on, demo){
   settings.hq = !!on; store.set("hq", settings.hq);
-  $("#hqToggle").checked = settings.hq;
-  $("#hqTogglePro").checked = settings.hq;
-  $("#hqStatus").textContent = settings.hq ? "an ✓" : "aus";
-  if (reverbGain && audioCtx)
-    reverbGain.gain.setTargetAtTime(settings.hq ? 0.38 : 0, audioCtx.currentTime, 0.1);
-  if (demo) playChord("C", "strum");   // gleich hörbar machen, was sich ändert
+  updateHQStatus();
+  if (!demo) return;
+  if (settings.hq && settings.mode === "pro"){
+    if (hqState === "bereit") playChord("C", "strum");
+    else { showToast("✨ HQ-Samples laden … (ca. 2,4 MB)"); loadHQSamples(true); }
+  } else if (!settings.hq){
+    playChord("C", "strum");   /* Synthese zum Vergleich */
+  }
 }
 $("#hqToggle").addEventListener("change", e => setHQ(e.target.checked, true));
 $("#hqTogglePro").addEventListener("change", e => setHQ(e.target.checked, true));
@@ -2104,49 +2340,122 @@ $("#menuOverlay").addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") $("#menuOverlay").classList.remove("show");
 });
-/* Installieren: Button ist immer sichtbar (oben + im Menü).
-   Bietet der Browser einen Installationsdialog an
-   (beforeinstallprompt), öffnet der Button ihn direkt. Sonst
-   zeigt er die Anleitung fürs Chrome-Menü bzw. Safari. */
+
+/* ---------- Installieren: immer sichtbare Reaktion ----------
+   Der 📲-Knopf (oben + im Menü) reagiert bei jedem Tippen sichtbar:
+   - Bietet der Browser einen Installationsdialog an
+     (beforeinstallprompt), öffnet er ihn und meldet das Ergebnis.
+   - Sonst öffnet er dieses Menü mit der Anleitung fürs Gerät und
+     zeigt den Status an (kein stilles Nichts-Tun).
+   - Ist die App schon installiert, sagt er das ebenfalls. */
 let installPrompt = null;
+let appInstalled = false;
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+         window.navigator.standalone === true;
+}
+function installInstructions(){
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios)
+    return "<strong>Als App installieren (iPhone/iPad):</strong> In Safari unten auf das " +
+      "Teilen-Symbol tippen → „Zum Home-Bildschirm“ → „Hinzufügen“. " +
+      "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
+  if (/Android/.test(ua))
+    return "<strong>Als App installieren (Android):</strong> In Chrome oben rechts auf ⋮ tippen → " +
+      "„App installieren“ bzw. „Zum Startbildschirm hinzufügen“. " +
+      "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
+  return "<strong>Als App installieren:</strong> Im Browser-Menü „App installieren“ bzw. " +
+    "„Zum Startbildschirm hinzufügen“ wählen (Chrome/Edge: ⋮ bzw. Installieren-Symbol " +
+    "in der Adressleiste; Safari: Teilen → „Zum Home-Bildschirm“). " +
+    "Danach startet die Ukulele-App im Vollbild und geht auch offline.";
+}
+function setInstallStatus(msg){
+  const el = $("#installStatus");
+  if (el) el.textContent = msg;
+}
+function updateInstallStatus(){
+  if (appInstalled || isStandalone())
+    setInstallStatus("Status: ✓ Als App installiert – sie startet vom Startbildschirm im Vollbild.");
+  else if (installPrompt)
+    setInstallStatus("Status: Installationsdialog verfügbar ✓ – auf „Jetzt installieren“ tippen.");
+  else
+    setInstallStatus("Status: Der Browser bietet hier keinen Installationsdialog an – " +
+      "bitte die Anleitung oben nutzen. Falls die App in einer anderen App geöffnet ist, " +
+      "sie zuerst im Browser (Chrome/Safari) öffnen und dort installieren.");
+}
 function markInstalled(text){
+  appInstalled = true;
   $("#installBtn").textContent = "✓";
+  $("#installBtn").classList.remove("ready");
   $("#installBtn").title = "Als App installiert";
   $("#menuInstallBtn").textContent = "✓ Als App installiert";
   $("#installHint").innerHTML = "<strong>Als App installiert ✓</strong> " + text;
+  updateInstallStatus();
 }
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   installPrompt = e;
+  $("#installBtn").classList.add("ready");
+  $("#installBtn").title = "App installieren – Dialog verfügbar";
   $("#menuInstallBtn").textContent = "📲 Jetzt installieren";
   $("#installHint").innerHTML = "<strong>Als App installieren:</strong> " +
     "Tippe auf „Jetzt installieren“ – der Browser zeigt dann seinen Installationsdialog. " +
     "Danach startet die Ukulele-App wie eine echte App im Vollbild und geht auch offline.";
+  updateInstallStatus();
 });
 async function runInstall(){
-  if (!installPrompt){
-    /* Kein Dialog vom Browser: Anleitung im Menü zeigen */
-    $("#menuOverlay").classList.add("show");
-    $("#installHint").scrollIntoView({ block:"nearest" });
+  /* 1) Schon installiert: sichtbar sagen + Menü mit Status öffnen */
+  if (appInstalled || isStandalone()){
+    markInstalled("Du nutzt die Ukulele-App bereits als installierte App im Vollbild.");
+    showToast("✓ Bereits als App installiert");
+    openMenu();
     return;
   }
-  installPrompt['prompt']();  /* Browser-Installationsdialog */
-  let outcome = "";
-  try{ outcome = (await installPrompt.userChoice).outcome; }catch(e){}
-  installPrompt = null;
-  if (outcome === "accepted")
-    markInstalled("Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.");
-  else
-    $("#menuInstallBtn").textContent = "📲 App installieren";
+  /* 2) Browser-Dialog verfügbar: öffnen und Ergebnis melden */
+  if (installPrompt){
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    $("#installBtn").classList.remove("ready");
+    showToast("📲 Installationsdialog öffnet …");
+    setInstallStatus("Status: Installationsdialog geöffnet …");
+    let outcome = "";
+    try{
+      promptEvent["prompt"]();   /* Browser-Installationsdialog (kein window.prompt) */
+      outcome = (await promptEvent.userChoice).outcome;
+    }catch(e){ outcome = ""; }
+    if (outcome === "accepted"){
+      markInstalled("Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.");
+      showToast("✓ App wird installiert");
+    } else {
+      $("#menuInstallBtn").textContent = "📲 App installieren";
+      $("#installHint").innerHTML = installInstructions();
+      showToast("Installation abgebrochen – Anleitung geöffnet");
+      openMenu();
+      setInstallStatus("Status: Installation abgebrochen. Mit der Anleitung oben geht es jederzeit erneut.");
+    }
+    return;
+  }
+  /* 3) Kein Dialog vom Browser: Anleitung öffnen + Status anzeigen */
+  $("#installHint").innerHTML = installInstructions();
+  openMenu();
+  showToast("📲 Kein Dialog vom Browser – Anleitung geöffnet");
+  const hint = $("#installHint");
+  if (hint) hint.scrollIntoView({ block:"nearest" });
 }
 $("#installBtn").addEventListener("click", runInstall);
 $("#menuInstallBtn").addEventListener("click", runInstall);
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
   markInstalled("Die Ukulele-App startet jetzt vom Startbildschirm im Vollbild.");
+  showToast("✓ Als App installiert");
 });
-if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches){
+if (isStandalone()){
   markInstalled("Du nutzt die Ukulele-App gerade im Vollbild.");
+} else {
+  $("#installHint").innerHTML = installInstructions();
+  updateInstallStatus();
 }
 /* ---------- Neu laden: Cache/Service Worker umgehen ----------
    Holt die frischeste Version vom Server: erst Update-Prüfung, dann
@@ -2197,7 +2506,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjQgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY0IjsKY29uc3QgRklMRVMgPSBbIi4uLyIsICIuLi9pbmRleC5odG1sIiwgIm1hbmlmZXN0LndlYm1hbmlmZXN0IiwgImljb24tMTkyLnBuZyIsICJpY29uLTUxMi5wbmciXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oKGMpID0+IGMuYWRkQWxsKEZJTEVTKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICAgICAuY2F0Y2goKCkgPT4ge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+IFByb21pc2UuYWxsKGtleXMuZmlsdGVyKChrKSA9PiBrICE9PSBDQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKQogICk7Cn0pOwoKLyogRXJzdCBDYWNoZSAob2ZmbGluZSBzb2ZvcnQgZGEpLCBpbSBIaW50ZXJncnVuZCBmcmlzY2hlIFZlcnNpb24gbGFkZW4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIChlKSA9PiB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogU2VpdGVuYXVmcnVmOiBlcnN0IGZyaXNjaCB2b20gTmV0eiAobmV1ZSBWZXJzaW9uIGtvbW10IHNvZm9ydCBhbiksCiAgICAgb2ZmbGluZSBhdXMgZGVtIENhY2hlICovCiAgaWYgKGUucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChlLnJlcXVlc3QpCiAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQoIi4uL2luZGV4Lmh0bWwiLCBjb3B5KSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KSkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjYgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXY2IjsKLyogSFEtU2FtcGxlcyAoQ0MwKSBrb21tZW4gcGVyIENETi9yYXcgYXVzIGRlbSBHaXRIdWItUmVwbwogICBmcmVlcGF0cy91a3VsZWxlMSAoa2VpbmUgbG9rYWxlbiBEYXRlaWVuKSB1bmQgd2VyZGVuIE5JQ0hUCiAgIHZvcmdlbGFkZW46IHNpZSBsYW5kZW4gZXJzdCBpbSBDYWNoZSwgd2VubiBzaWUgaW4gZGVyCiAgIFByby1BbnNpY2h0IHdpcmtsaWNoIGdlbGFkZW4gd3VyZGVuIChsYXp5KSB1bmQgYmxlaWJlbiBkYW5uCiAgIGbDvHIgb2ZmbGluZSBlcmhhbHRlbiDigJMgYXVjaCDDvGJlciBBcHAtVXBkYXRlcyBoaW53ZWcuICovCmNvbnN0IEhRX0NBQ0hFID0gImhxLXNhbXBsZXMtdjIiOwpjb25zdCBGSUxFUyA9IFsiLi4vIiwgIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKQogICAgICAudGhlbigoYykgPT4gYy5hZGRBbGwoRklMRVMpKQogICAgICAudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpCiAgICAgIC5jYXRjaCgoKSA9PiB7fSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFICYmIGsgIT09IEhRX0NBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgovKiBFcnN0IENhY2hlIChvZmZsaW5lIHNvZm9ydCBkYSksIGltIEhpbnRlcmdydW5kIGZyaXNjaGUgVmVyc2lvbiBsYWRlbiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICAvKiBTZWl0ZW5hdWZydWY6IGVyc3QgZnJpc2NoIHZvbSBOZXR6IChuZXVlIFZlcnNpb24ga29tbXQgc29mb3J0IGFuKSwKICAgICBvZmZsaW5lIGF1cyBkZW0gQ2FjaGUgKi8KICBpZiAoZS5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dCgiLi4vaW5kZXguaHRtbCIsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgY29uc3QgcmVxVXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsKICBjb25zdCBpc0hRU2FtcGxlID0KICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJjZG4uanNkZWxpdnIubmV0IiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuaW5jbHVkZXMoIi9naC9mcmVlcGF0cy91a3VsZWxlMUAiKSkgfHwKICAgIChyZXFVcmwuaG9zdG5hbWUgPT09ICJyYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiAmJgogICAgICByZXFVcmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL2ZyZWVwYXRzL3VrdWxlbGUxLyIpKTsKICBpZiAoaXNIUVNhbXBsZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm9wZW4oSFFfQ0FDSEUpLnRoZW4oKGNhY2hlKSA9PgogICAgICAgIGNhY2hlLm1hdGNoKGUucmVxdWVzdCwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoY2FjaGVkKSA9PgogICAgICAgICAgY2FjaGVkIHx8IGZldGNoKGUucmVxdWVzdCkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSBjYWNoZS5wdXQoZS5yZXF1ZXN0LCByZXMuY2xvbmUoKSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSkKICAgICAgICApCiAgICAgICkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
