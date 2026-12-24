@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v14 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v15 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -732,6 +732,84 @@
     .free-controls .btn{min-height:44px; padding:8px 12px; font-size:.95rem}
     .free-rec-status{margin-top:5px}
   }
+
+  /* ---------- v15: Handy kompakt, Tab ohne Scrollen sichtbar ----------
+     Fingerpicking auf dem Smartphone: kleinere Bühne (Griffbilder,
+     Namen), Spielart + Zupf-Muster in einer Zeile, flachere
+     Griffe-Leiste und Tab direkt unter den Griffen – alles zusammen
+     passt unter die Kopfleiste auf einen Bildschirm, ohne dass man
+     zur Tab runterscrollen muss. Erklärtexte stehen in der Hilfe. */
+  @media (max-width:640px){
+    .tab{min-height:40px}
+    .pro-bar summary{min-height:38px; font-size:.9rem}
+    .song-pill{min-height:48px}
+    body[data-playstyle="finger"] #panel-lieder .lead,
+    body[data-playstyle="finger"] #panel-trainer .lead{display:none}
+    /* Mitspiel-Box insgesamt flacher */
+    .playalong{padding:9px 9px 10px}
+    .pa-title{font-size:1.02rem}
+    .pa-meta{font-size:.84rem}
+    .pa-progress{height:6px; margin:6px 0 7px}
+    /* Spielart + Zupf-Muster nebeneinander statt untereinander */
+    .playalong .style-row{flex-wrap:nowrap; gap:6px; margin:0 0 6px !important}
+    .playalong .style-row .cg-label{display:none}
+    .style-row .segmented{flex:none}
+    .style-row .segmented button{min-height:36px; padding:6px 9px; font-size:.8rem}
+    .playalong .style-row select{flex:1 1 auto; min-width:0; min-height:36px;
+      font-size:.82rem; padding:6px}
+    /* Griffe-Leiste flacher */
+    .pa-strip{padding:2px 2px 5px; margin-bottom:5px}
+    .pa-step{min-width:46px; min-height:40px; padding:3px 6px 2px}
+    .pa-step .pa-step-num{font-size:.68rem}
+    .pa-step .pa-step-name{font-size:1.02rem}
+    .pa-step.current .pa-step-name{font-size:1.12rem}
+    /* Bühne kleiner – im Fingerpicking ist die Tab die Hauptanzeige */
+    .pa-now .diagram{width:min(34vw,138px)}
+    .pa-now-name{font-size:2.25rem}
+    body[data-playstyle="finger"] .pa-now .diagram{width:84px}
+    body[data-playstyle="finger"] .pa-next .diagram{width:62px}
+    body[data-playstyle="finger"] .pa-now-name{font-size:1.75rem}
+    body[data-playstyle="finger"] .pa-next-name{font-size:1.3rem}
+    .pa-now,.pa-next{padding:7px 4px 5px}
+    .pa-label{font-size:.72rem}
+    .pa-sub{font-size:.8rem; min-height:0; line-height:1.25}
+    .pa-arrow{font-size:1.3rem}
+    /* Tab direkt unter den Griffen, flache Zeilen */
+    .tab-wrap{margin-top:7px}
+    .tab-head{flex-wrap:nowrap; margin-bottom:4px}
+    .tab-title{font-size:.92rem; white-space:nowrap}
+    .tab-legend{font-size:.72rem; text-align:right; line-height:1.25}
+    .tab-grid{gap:2px}
+    .tab-cell{min-height:22px; font-size:.92rem}
+    .tab-cell.row-label{font-size:.95rem}
+    .tab-cell.note-current{font-size:1.05rem}
+    .pick-hint{font-size:.88rem; margin-top:5px; min-height:0}
+    /* Takt-Punkte sind in der Tab schon als Spalten zu sehen */
+    body[data-playstyle="finger"] .pa-beats{display:none}
+    body[data-playstyle="finger"] #beatDots{display:none}
+    /* Textzeile kompakt, „Danach“-Zeile spart Platz (nächster Griff
+       steht schon groß auf der Bühne und in der Leiste) */
+    body[data-playstyle="finger"] .pa-lyric{margin-top:7px; padding:7px 10px 6px}
+    body[data-playstyle="finger"] .pa-lyric .seg-text{font-size:1.02rem}
+    body[data-playstyle="finger"] .pa-lyric .seg-chord{font-size:.95rem; min-height:22px}
+    body[data-playstyle="finger"] .pa-lyric-next{display:none}
+    .pa-status{margin-top:7px; font-size:.95rem; min-height:1.35em}
+    .pa-controls{margin-top:8px}
+    .pa-controls .btn{min-height:46px}
+    .pa-tempo{margin-top:7px}
+    .pa-tempo .wake{min-height:38px !important}
+    /* Trainer im Fingerpicking ebenso kompakt */
+    body[data-playstyle="finger"] .stage{margin-top:6px}
+    body[data-playstyle="finger"] .stage .now,
+    body[data-playstyle="finger"] .stage .next{padding:7px 4px 5px}
+    body[data-playstyle="finger"] .stage .diagram{width:76px}
+    body[data-playstyle="finger"] .stage .next .diagram{width:56px}
+    body[data-playstyle="finger"] .stage .now .stage-name{font-size:1.9rem}
+    body[data-playstyle="finger"] .stage .next .stage-name{font-size:1.4rem}
+    body[data-playstyle="finger"] #trainerStyleHint{display:none}
+    .finger-chips .chip{min-height:36px; padding:5px 10px; font-size:.84rem}
+    .trainer-actions{margin-top:10px}
+  }
 </style>
 </head>
 <body data-mode="simple">
@@ -740,7 +818,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v14">v14</span></div>
+        <span class="version-pill" data-version title="Version v15">v15</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -1106,6 +1184,7 @@
     <p class="hint" style="margin:0 0 10px">▶ <strong>Mitspielen</strong> und ▶ <strong>Vorspielen</strong> laufen im eingestellten Tempo durch alle Griffe.
       Die Griffe-Leiste oben und der Text scrollen bei beiden automatisch mit – aktueller und nächster Griff bleiben sichtbar,
       Antippen eines Griffs springt dorthin (◀ ▶ blättert auch ohne Start, ▶ startet dann ab dort).
+      Die Seite selbst bleibt, wo du sie hingescrollt hast – sie springt beim Griffwechsel nicht mehr hoch.
       👂 <strong>Lauschen</strong> prüft jeden Griff per Mikrofon – beim 👆 <strong>Fingerpicking</strong> jede einzelne Saite
       (die Tab zeigt G–C–E–A, die aktuelle Saite ist markiert, Zahl = Bund).
       ⏸ <strong>Warten</strong> (wie „Band“ in der Klavier-App) lässt es erst nach ✓ OK weitergehen:
@@ -1165,7 +1244,7 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v14</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v15</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Weihnachtslieder und die Fingerpicking-Beispiele (House of the Rising Sun, Amazing Grace, Scarborough Fair, Greensleeves) sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
@@ -1177,7 +1256,7 @@
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v14</span></h3>
+      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v15</span></h3>
       <button class="sheet-close" id="menuCloseTop" type="button" aria-label="Menü schließen" title="Menü schließen">✕</button>
     </div>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
@@ -1267,7 +1346,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v14";
+const APP_VERSION = "v15";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -2423,10 +2502,10 @@ function renderTab(elId, chord, beats, activeIdx, count){
     displayChord(chord) + ': ' +
     notes.map(nt => STRINGS[nt.string].note + nt.fret).join(" ") +
     '" style="grid-template-columns:34px repeat(' + cols + ',1fr)">';
-  html += '<div class="tab-cell row-label" style="min-height:20px"></div>';
+  html += '<div class="tab-cell row-label" style="min-height:17px"></div>';
   notes.forEach((nt, i) => {
     html += '<div class="tab-cell' + (i === activeIdx ? " col-current" : "") +
-      '" style="min-height:20px;font-size:.8rem">' +
+      '" style="min-height:17px;font-size:.75rem">' +
       (i % 2 === 0 ? (i / 2 + 1) : "+") + "</div>";
   });
   for (let row = 0; row < 4; row++){
@@ -3532,6 +3611,7 @@ function startSongPlay(){
     }, Math.max(0, (t0 + i * songPlay.beatDur - audioCtx.currentTime) * 1000)));
   }
   songPlay.startAt = t0 + countBeats * songPlay.beatDur;
+  scrollPlayAlongIntoView();   /* einmalig zur Bühne, danach nie wegziehen */
   songPlaySchedule();
 }
 function stopSongPlay(finished){
@@ -3725,7 +3805,6 @@ function renderPaBeats(litIdx){
    sind – neue Griffe rücken also immer ins Bild. Antippen springt
    zu diesem Griff. */
 let paStripSig = "";
-let paManualJump = false;   /* ◀ ▶ / Leiste: Seite nicht wegziehen */
 function reducedMotion(){
   return window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3781,21 +3860,22 @@ function scrollPaStripTo(idx){
       behavior: reducedMotion() ? "auto" : "smooth" });
   });
 }
-/* Beim Mitspielen die Bühne (Jetzt + Als Nächstes) im Bild halten:
-   Start-Knopf liegt auf dem Handy unter der Bühne – ohne dieses
-   Scrollen wären die neuen Griffe oben außerhalb des Bildschirms. */
-function ensurePaStageVisible(){
+/* Nur EINMAL beim Start (▶ Mitspielen / ▶ Vorspielen) zur Bühne
+   scrollen: Der Start-Knopf liegt auf dem Handy unter Bühne und Tab,
+   ohne dieses Scrollen wären die Griffe oben außerhalb des Bilds.
+   Danach zieht die App die Seite NIE mehr weg – wer von Hand
+   runterscrollt (z. B. zum Text), bleibt dort, auch wenn der Griff
+   wechselt. Mitwandern tun nur Griffe-Leiste und Textfenster. */
+function scrollPlayAlongIntoView(){
   const box = $("#playAlongBox");
   if (!box || !$("#panel-lieder").classList.contains("active")) return;
   requestAnimationFrame(() => {
-    const stage = box.querySelector(".pa-stage");
-    if (!stage) return;
     const header = document.querySelector(".topbar");
     const headerH = header ? header.getBoundingClientRect().height : 0;
-    const r = stage.getBoundingClientRect();
-    if (r.top >= headerH + 2 && r.bottom <= window.innerHeight - 2) return;
-    const top = window.scrollY + box.getBoundingClientRect().top - headerH - 8;
-    window.scrollTo({ top: Math.max(0, top),
+    const top = Math.max(0,
+      window.scrollY + box.getBoundingClientRect().top - headerH - 6);
+    if (Math.abs(window.scrollY - top) < 4) return;   /* schon da */
+    window.scrollTo({ top: top,
       behavior: reducedMotion() ? "auto" : "smooth" });
   });
 }
@@ -3821,8 +3901,8 @@ function showStepStage(idx, steps){
   renderPaBeats(-1);
   highlightSongChord(step.seq);
   renderPaStrip(idx, steps);
-  if ((practice.running || songPlay.running) && !paManualJump)
-    ensurePaStageVisible();
+  /* Kein Seiten-Scrollen beim Griffwechsel: Manuelles Scrollen wird
+     nie rückgängig gemacht (nur Leiste + Textfenster wandern mit). */
 }
 function practiceScoreText(){
   return practice.listenMode
@@ -4109,6 +4189,7 @@ async function startPlayAlong(){
   } else {
     startTimedFrom(startIdx, true);
   }
+  scrollPlayAlongIntoView();   /* einmalig zur Bühne, danach nie wegziehen */
 }
 function startSongPractice(){ return startPlayAlong(); }
 function finishSongPractice(){
@@ -4146,30 +4227,25 @@ function jumpToStep(target){
   if (songPlay.running) stopSongPlay(false);
   const steps = practice.running ? practice.steps : idleSteps;
   if (!steps.length) return;
-  paManualJump = true;
-  try {
-    if (!practice.running){
-      const idx = Math.max(0, Math.min(target, steps.length - 1));
-      practice.pickIdx = 0;
-      showStepStage(idx, steps);
-      setPaStatus("Griff " + (idx + 1) + "/" + steps.length +
-        " – ▶ Mitspielen startet ab hier.", "");
-      if (settings.listen) refreshListenIdle("lieder");
-      return;
-    }
-    if (target >= steps.length){ finishSongPractice(); return; }
-    const idx = Math.max(0, target);
-    delete practice.scored[idx];
-    if (practice.mode === "wait"){
-      if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
-      practice.idx = idx;
-      practice.pickIdx = 0;
-      practicePrompt();
-    } else {
-      startTimedFrom(idx, false);
-    }
-  } finally {
-    paManualJump = false;
+  if (!practice.running){
+    const idx = Math.max(0, Math.min(target, steps.length - 1));
+    practice.pickIdx = 0;
+    showStepStage(idx, steps);
+    setPaStatus("Griff " + (idx + 1) + "/" + steps.length +
+      " – ▶ Mitspielen startet ab hier.", "");
+    if (settings.listen) refreshListenIdle("lieder");
+    return;
+  }
+  if (target >= steps.length){ finishSongPractice(); return; }
+  const idx = Math.max(0, target);
+  delete practice.scored[idx];
+  if (practice.mode === "wait"){
+    if (practice.advanceTimer) clearTimeout(practice.advanceTimer);
+    practice.idx = idx;
+    practice.pickIdx = 0;
+    practicePrompt();
+  } else {
+    startTimedFrom(idx, false);
   }
 }
 function jumpStep(delta){ jumpToStep(practice.idx + delta); }
@@ -5275,7 +5351,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTQiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTUiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
