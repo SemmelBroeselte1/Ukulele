@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v2 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v3 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -68,6 +68,10 @@
     display:flex; align-items:center; justify-content:center;
   }
   .icon-btn[hidden]{display:none}
+  .icon-btn.spinning{animation:spin .8s linear infinite}
+  .icon-btn:disabled{opacity:.6; cursor:wait}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .icon-btn.spinning{animation:none} }
   .wake{display:flex; align-items:center; gap:9px; font-size:.95rem; font-weight:600; min-height:44px; cursor:pointer}
   .switch{position:relative; width:52px; height:30px; flex:none}
   .switch input{position:absolute; inset:0; opacity:0; margin:0; cursor:pointer}
@@ -280,12 +284,13 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" title="Version">v2</span></div>
+        <span class="version-pill" data-version title="Version v3">v3</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
           <button type="button" data-mode-btn="pro" aria-pressed="false">Pro</button>
         </div>
+        <button class="icon-btn" id="reloadBtn" aria-label="Neu laden und neue Version holen" title="Neu laden (neue Version holen)">🔄</button>
         <button class="icon-btn" id="installBtn" hidden aria-label="App installieren" title="App installieren">📲</button>
         <button class="icon-btn" id="menuBtn" aria-label="Menü: Installieren, Einstellungen, Hilfe" title="Menü">⋮</button>
       </div>
@@ -462,19 +467,21 @@
 </main>
 
 <footer>
-  Ukulele <strong>v2</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v3</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Alle Lieder sind gemeinfreie Traditionals. Einstellungen bleiben auf diesem Gerät gespeichert.
 </footer>
 
 <!-- ⋮-Menü: Installieren, Einstellungen, Hilfe (wie Klavier-App) -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
-    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill">v2</span></h3>
+    <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v3</span></h3>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
       Android (Chrome): Menü ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
       iPhone/iPad (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
       Danach startet die Ukulele-App wie eine echte App im Vollbild.</p>
     <button class="btn" id="menuInstallBtn" hidden>📲 Jetzt installieren</button>
+    <button class="btn secondary" id="menuReloadBtn">🔄 Neu laden – neue Version holen</button>
+    <p class="sheet-sub">Lädt die App frisch vom Server und umgeht dabei den Zwischenspeicher (Cache). Hilft, wenn eine neue Version noch nicht ankommt. Deine Einstellungen bleiben erhalten.</p>
     <div class="sheet-row">
       <label class="wake" style="flex:1; justify-content:space-between">
         <span>Bildschirm wach halten</span>
@@ -516,6 +523,7 @@
 
 <script>
 "use strict";
+const APP_VERSION = "v3";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -1363,13 +1371,60 @@ window.addEventListener("appinstalled", () => {
 if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches){
   $("#installHint").innerHTML = "<strong>Als App installiert ✓</strong> Du nutzt die Ukulele-App gerade im Vollbild.";
 }
+/* ---------- Neu laden: Cache/Service Worker umgehen ----------
+   Holt die frischeste Version vom Server: erst Update-Prüfung, dann
+   nur den eigenen (Ukulele-)Cache löschen und den eigenen Service
+   Worker abmelden – andere Apps auf derselben Domain bleiben unberührt.
+   Danach mit Zeitstempel in der Adresse neu laden, damit auch der
+   Browser-Zwischenspeicher umgangen wird. Beim Neuladen meldet sich
+   der Service Worker wieder an (Offline geht danach wieder).
+   Mit Zeitlimit: Hängt etwas, wird trotzdem neu geladen. */
+let reloading = false;
+function withTimeout(promise, ms){
+  return Promise.race([promise, new Promise(r => setTimeout(r, ms))]);
+}
+async function hardReload(){
+  if (reloading) return;
+  reloading = true;
+  const topBtn = $("#reloadBtn"), menuBtn = $("#menuReloadBtn");
+  if (topBtn){ topBtn.disabled = true; topBtn.classList.add("spinning"); }
+  if (menuBtn){ menuBtn.disabled = true; menuBtn.textContent = "🔄 Lädt neu …"; }
+  try{
+    await withTimeout((async () => {
+      if ("serviceWorker" in navigator){
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg){
+          try{ await reg.update(); }catch(e){}
+          try{ await reg.unregister(); }catch(e){}
+        }
+      }
+      if ("caches" in window){
+        const keys = await caches.keys();
+        await Promise.all(keys
+          .filter(k => k.indexOf("ukulele") === 0)
+          .map(k => caches.delete(k).catch(() => false)));
+      }
+    })(), 3000);
+  }catch(e){ /* egal – unten wird in jedem Fall neu geladen */ }
+  try{
+    const url = new URL(window.location.href);
+    url.searchParams.set("_r", Date.now().toString(36));
+    window.location.replace(url.toString());
+  }catch(e){
+    window.location.reload();
+  }
+}
+$("#reloadBtn").addEventListener("click", hardReload);
+$("#menuReloadBtn").addEventListener("click", hardReload);
+
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjIgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXYyIjsKY29uc3QgRklMRVMgPSBbIi4uLyIsICIuLi9pbmRleC5odG1sIiwgIm1hbmlmZXN0LndlYm1hbmlmZXN0IiwgImljb24tMTkyLnBuZyIsICJpY29uLTUxMi5wbmciXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oKGMpID0+IGMuYWRkQWxsKEZJTEVTKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICAgICAuY2F0Y2goKCkgPT4ge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+IFByb21pc2UuYWxsKGtleXMuZmlsdGVyKChrKSA9PiBrICE9PSBDQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKQogICk7Cn0pOwoKLyogRXJzdCBDYWNoZSAob2ZmbGluZSBzb2ZvcnQgZGEpLCBpbSBIaW50ZXJncnVuZCBmcmlzY2hlIFZlcnNpb24gbGFkZW4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIChlKSA9PiB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjMgwrcgU2VydmljZSBXb3JrZXIgKE9mZmxpbmUtQ2FjaGUpCiAgIEhpbndlaXMgZsO8cnMgZWlnZW5lIEdpdEh1Yi1SZXBvOiBEaWVzZSBEYXRlaSBhbHMgc3cuanMgZGlyZWt0IG5lYmVuIGRpZQogICBpbmRleC5odG1sIGxlZ2VuIHVuZCBpbiBkZXIgaW5kZXguaHRtbCBkZW4gUGZhZCBhdWYgInN3LmpzIiDDpG5kZXJuIOKAkwogICBudXIgZGFubiBkYXJmIGRlciBTZXJ2aWNlIFdvcmtlciBkaWUgZ2FuemUgQXBwIChTY29wZSAiLi8iKSBzdGV1ZXJuLiAqLwpjb25zdCBDQUNIRSA9ICJ1a3VsZWxlLXYzIjsKY29uc3QgRklMRVMgPSBbIi4uLyIsICIuLi9pbmRleC5odG1sIiwgIm1hbmlmZXN0LndlYm1hbmlmZXN0IiwgImljb24tMTkyLnBuZyIsICJpY29uLTUxMi5wbmciXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oKGMpID0+IGMuYWRkQWxsKEZJTEVTKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICAgICAuY2F0Y2goKCkgPT4ge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkKICAgICAgLnRoZW4oKGtleXMpID0+IFByb21pc2UuYWxsKGtleXMuZmlsdGVyKChrKSA9PiBrICE9PSBDQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKQogICk7Cn0pOwoKLyogRXJzdCBDYWNoZSAob2ZmbGluZSBzb2ZvcnQgZGEpLCBpbSBIaW50ZXJncnVuZCBmcmlzY2hlIFZlcnNpb24gbGFkZW4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIChlKSA9PiB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogU2VpdGVuYXVmcnVmOiBlcnN0IGZyaXNjaCB2b20gTmV0eiAobmV1ZSBWZXJzaW9uIGtvbW10IHNvZm9ydCBhbiksCiAgICAgb2ZmbGluZSBhdXMgZGVtIENhY2hlICovCiAgaWYgKGUucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChlLnJlcXVlc3QpCiAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQoIi4uL2luZGV4Lmh0bWwiLCBjb3B5KSkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KSkKICAgICk7CiAgICByZXR1cm47CiAgfQogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+IHsKICAgICAgY29uc3QgbmV0d29yayA9IGZldGNoKGUucmVxdWVzdCkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChlLnJlcXVlc3QsIGNvcHkpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKCgpID0+IGNhY2hlZCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
+$$("[data-version]").forEach(el => { el.textContent = APP_VERSION; });
 applyMode(settings.mode);
 $("#hqToggle").checked = !!settings.hq;
 $("#wakeToggle").checked = !!settings.wake;
