@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Ukulele" />
 <title>Ukulele lernen</title>
 <style>
-  /* ===== Ukulele-Lern-App v16 · ruhiges Dark Theme wie Klavier-App ===== */
+  /* ===== Ukulele-Lern-App v17 · ruhiges Dark Theme wie Klavier-App ===== */
   :root{
     color-scheme:dark;
     --bg:#131110; --bg2:#171412; --card:#1d1916; --card2:#26201b;
@@ -648,7 +648,7 @@
 
   /* ---------- ✨ Extras: Kalimba-Stimmhilfe ----------
      Zungen wie an der echten Kalimba: längste Zunge in der Mitte
-     (tiefster Ton), dann abwechselnd rechts/links aufsteigend.
+     (tiefster Ton), dann abwechselnd links/rechts aufsteigend (D links, E rechts von C).
      Antippen = Ziel wählen + Referenzton. Bordeaux = Ziel-Zunge. */
   .kalimba-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:10px}
   .kalimba-head h2{font-size:1.35rem}
@@ -950,7 +950,7 @@
   <div class="topbar-inner">
     <div class="meta-row">
       <div class="brand">🪕 <span class="tuning">Stimmung G – C – E – A</span>
-        <span class="version-pill" data-version title="Version v16">v16</span></div>
+        <span class="version-pill" data-version title="Version v17">v17</span></div>
       <div class="meta-actions">
         <div class="segmented" role="group" aria-label="Ansicht Simple oder Pro">
           <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -1393,7 +1393,7 @@
       <div class="kalimba-grid">
         <div>
           <div class="kalimba-board" id="kalimbaBoard"
-            aria-label="Kalimba-Zungen wie am Instrument: längste Zunge in der Mitte, dann abwechselnd rechts und links aufsteigend. Zunge antippen spielt den Referenzton und wählt sie als Ziel.">
+            aria-label="Kalimba-Zungen wie am Instrument: längste Zunge in der Mitte, dann abwechselnd links und rechts aufsteigend – bei 17 Tönen links neben C4 liegt D4, rechts daneben E4. Zunge antippen spielt den Referenzton und wählt sie als Ziel.">
             <div class="kalimba-bridge" aria-hidden="true"></div>
             <div class="kalimba-tines" id="kalimbaTines"></div>
             <div class="kalimba-hole" aria-hidden="true"></div>
@@ -1445,12 +1445,13 @@
         <div class="kalimba-help-body">
           <ol class="steps">
             <li><span><strong>Größe wählen:</strong> Standard ist die <strong>17-Ton-Kalimba in C-Dur</strong> –
-              längste Zunge in der Mitte ist <strong>C4</strong>, dann geht es abwechselnd rechts/links aufwärts:
-              D4, E4, F4, G4, A4, B4, C5 … bis E6 ganz außen links. Zähle die Zungen an deinem Instrument
+              längste Zunge in der Mitte ist <strong>C4</strong>, <strong>links daneben D4, rechts daneben E4</strong>,
+              dann geht es abwechselnd links/rechts aufwärts:
+              F4, G4, A4, B4, C5 … bis E6 ganz außen rechts (D6 ganz außen links). Zähle die Zungen an deinem Instrument
               und wähle oben 10, 17 oder 21 (21 beginnt tiefer, Mitte F3). Die kleinen Zahlen oben auf den
               Zungen hier zeigen die Stimm-Reihenfolge.</span></li>
             <li><span><strong>Von der Mitte nach außen stimmen</strong> – nicht von links nach rechts!
-              Also erst die Mitte (Zunge 1), dann die nächste rechts, dann links, immer abwechselnd,
+              Also erst die Mitte (Zunge 1), dann die nächste links, dann rechts, immer abwechselnd,
               bis zu den kurzen Zungen außen. „Nächste Zunge →“ führt dich in genau dieser Reihenfolge weiter.</span></li>
             <li><span><strong>Handy nah dran, ruhiger Raum:</strong> Handy 10–20&nbsp;cm neben die Kalimba legen,
               Mikrofon zur Kalimba. Zunge hier antippen (Referenzton anhören, Ziel ist gewählt),
@@ -1493,7 +1494,7 @@
 </main>
 
 <footer>
-  Ukulele <strong data-version>v16</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
+  Ukulele <strong data-version>v17</strong> · Standard-Stimmung G4 – C4 – E4 – A4 („My Dog Has Fleas“).
   Weihnachtslieder und die Fingerpicking-Beispiele (House of the Rising Sun, Amazing Grace, Scarborough Fair, Greensleeves) sind gemeinfreie Traditionals. Bryan-Adams-Titel stehen nur als Übung mit generischen Akkordfolgen da – ohne Text, ohne Melodie. Einstellungen bleiben auf diesem Gerät gespeichert.
   ✨ HQ-Klang (nur Pro): echte Aufnahmen der
   <a href="https://freepats.zenvoid.org/GuitarFamily/ukulele.html" target="_blank" rel="noopener">FreePats-Ukulele</a>
@@ -1505,7 +1506,7 @@
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v16</span></h3>
+      <h3 id="menuTitle">🪕 Ukulele <span class="version-pill" data-version>v17</span></h3>
       <button class="sheet-close" id="menuCloseTop" type="button" aria-label="Menü schließen" title="Menü schließen">✕</button>
     </div>
     <p class="sheet-sub" id="installHint"><strong>Als App installieren:</strong>
@@ -1575,7 +1576,7 @@
       Kräftig spielen und das Handy nah an die Ukulele legen; in lauter Umgebung
       kann die Erkennung unsicher sein („nicht klar erkannt“ heißt: einfach nochmal spielen).</p>
     <p class="sheet-sub"><strong>✨ Extras · 🎵 Kalimba-Stimmhilfe:</strong>
-      Standard ist die 17-Ton-Kalimba in C-Dur (Mitte C4, dann abwechselnd rechts/links
+      Standard ist die 17-Ton-Kalimba in C-Dur (Mitte C4, links daneben D4, rechts daneben E4, dann abwechselnd links/rechts
       aufsteigend bis E6), oben auch 10 oder 21 Töne wählbar. Zunge antippen spielt den
       Referenzton und wählt sie als Ziel; mit Mikrofon zeigt die App Note, Cent und Nadel
       und sagt im Klartext, was zu tun ist: <strong>zu tief = Zunge mit dem Stimmhammer
@@ -1605,7 +1606,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = "v16";
+const APP_VERSION = "v17";
 /* =====================================================================
    Ukulele-Lern-App
    Module: Stimmen (Mikrofon-Tuner), Akkorde, Trainer, Lieder
@@ -2354,7 +2355,7 @@ $("#micBtn").addEventListener("click", () =>
 /* =====================================================================
    ✨ Extras: Kalimba-Stimmhilfe
    Standard 17-Ton C-Dur: Mitte C4 (längste Zunge), dann abwechselnd
-   rechts/links aufsteigend D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5
+   links/rechts aufsteigend D4 (links) E4 (rechts) F4 G4 A4 B4 C5 …
    C6 D6 E6. 10-Ton: C4–E5, 21-Ton: F3–E6 (Mitte F3).
    Zunge antippen = Ziel wählen + Referenzton (Metallzungen-Klang).
    Mikrofon-Tuner nutzt dieselbe Autokorrelation wie der Ukulele-Tuner.
@@ -2372,8 +2373,16 @@ function kalimbaNoteName(midi){
 }
 function kalimbaFreq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
 function fmtHz(freq){ return freq.toFixed(1).replace(".", ",") + " Hz"; }
-/* Zungen bauen: diatonisch (C-Dur-Töne) aufsteigend ab Startton,
-   Position 0 = Mitte, +1 rechts, -1 links, +2 rechts, -2 links … */
+/* Zungen bauen: diatonisch (C-Dur-Töne) aufsteigend ab Startton.
+   Wie an der echten Kalimba: Mitte = tiefster Ton, der nächste Ton
+   liegt LINKS daneben, der übernächste RECHTS (17-Ton: Mitte C4,
+   links D4, rechts E4, links F4, rechts G4 …). Offset < 0 = links,
+   Offset > 0 = rechts. Links->rechts 17-Ton:
+   D6 B5 G5 E5 C5 A4 F4 D4 C4 E4 G4 B4 D5 F5 A5 C6 E6.
+   21-Ton (Mitte F3) links->rechts:
+   D6 B5 G5 E5 C5 A4 F4 D4 B3 G3 F3 A3 C4 E4 G4 B4 D5 F5 A5 C6 E6.
+   10-Ton (Mitte C4) links->rechts:
+   E5 C5 A4 F4 D4 C4 E4 G4 B4 D5. */
 function buildKalimbaTines(size){
   const startMidi = size === 21 ? 53 : 60;   /* 21: F3, sonst C4 */
   const whiteKeys = [0, 2, 4, 5, 7, 9, 11];  /* C D E F G A B */
@@ -2382,7 +2391,7 @@ function buildKalimbaTines(size){
   for (let order = 0; order < size; order++){
     while (!whiteKeys.includes(((midi % 12) + 12) % 12)) midi++;
     const offset = order === 0 ? 0
-      : (order % 2 === 1 ? (order + 1) / 2 : -order / 2);
+      : (order % 2 === 1 ? -(order + 1) / 2 : order / 2);
     tines.push({
       order: order, offset: offset, midi: midi,
       name: kalimbaNoteName(midi), freq: kalimbaFreq(midi)
@@ -2549,7 +2558,7 @@ $$("[data-kalimba-size]").forEach(btn => btn.addEventListener("click", () => {
   $("#kalimbaHeard").textContent = "Zunge antippen = Referenzton";
   $("#kalimbaCents").textContent = "";
   setKalimbaStatus(settings.kalimbaSize + "-Ton-Kalimba · Mitte " + kalimbaTines[0].name +
-    " zuerst stimmen, dann abwechselnd rechts/links nach außen.", "");
+    " zuerst stimmen, dann abwechselnd links/rechts nach außen.", "");
 }));
 $("#kalimbaMicBtn").addEventListener("click", () =>
   (micStream && micMode === "kalimba") ? stopMic() : ensureMic("kalimba"));
@@ -5866,7 +5875,7 @@ $("#menuReloadBtn").addEventListener("click", hardReload);
 /* Service Worker für Offline (sw.js; im eigenen Repo am besten
    als sw.js neben die index.html legen und Pfad hier anpassen) */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTYiOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("data:application/javascript;base64,LyogVWt1bGVsZS1BcHAgdjEwIMK3IFNlcnZpY2UgV29ya2VyIChPZmZsaW5lLUNhY2hlKQogICBIaW53ZWlzIGbDvHJzIGVpZ2VuZSBHaXRIdWItUmVwbzogRGllc2UgRGF0ZWkgYWxzIHN3LmpzIGRpcmVrdCBuZWJlbiBkaWUKICAgaW5kZXguaHRtbCBsZWdlbiB1bmQgaW4gZGVyIGluZGV4Lmh0bWwgZGVuIFBmYWQgYXVmICJzdy5qcyIgw6RuZGVybiDigJMKICAgbnVyIGRhbm4gZGFyZiBkZXIgU2VydmljZSBXb3JrZXIgZGllIGdhbnplIEFwcCAoU2NvcGUgIi4vIikgc3RldWVybi4gKi8KY29uc3QgQ0FDSEUgPSAidWt1bGVsZS12MTciOwovKiBIUS1TYW1wbGVzIChDQzApIGtvbW1lbiBwZXIgQ0ROL3JhdyBhdXMgZGVtIEdpdEh1Yi1SZXBvCiAgIGZyZWVwYXRzL3VrdWxlbGUxIChrZWluZSBsb2thbGVuIERhdGVpZW4pIHVuZCB3ZXJkZW4gTklDSFQKICAgdm9yZ2VsYWRlbjogc2llIGxhbmRlbiBlcnN0IGltIENhY2hlLCB3ZW5uIHNpZSBpbiBkZXIKICAgUHJvLUFuc2ljaHQgd2lya2xpY2ggZ2VsYWRlbiB3dXJkZW4gKGxhenkpIHVuZCBibGVpYmVuIGRhbm4KICAgZsO8ciBvZmZsaW5lIGVyaGFsdGVuIOKAkyBhdWNoIMO8YmVyIEFwcC1VcGRhdGVzIGhpbndlZy4gKi8KY29uc3QgSFFfQ0FDSEUgPSAiaHEtc2FtcGxlcy12MiI7CmNvbnN0IEZJTEVTID0gWyIuLi8iLCAiLi4vaW5kZXguaHRtbCIsICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsICJpY29uLTE5Mi5wbmciLCAiaWNvbi01MTIucG5nIl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBjLmFkZEFsbChGSUxFUykpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICAgICAgLmNhdGNoKCgpID0+IHt9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUgJiYgayAhPT0gSFFfQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCi8qIEVyc3QgQ2FjaGUgKG9mZmxpbmUgc29mb3J0IGRhKSwgaW0gSGludGVyZ3J1bmQgZnJpc2NoZSBWZXJzaW9uIGxhZGVuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCAoZSkgPT4gewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIC8qIFNlaXRlbmF1ZnJ1ZjogZXJzdCBmcmlzY2ggdm9tIE5ldHogKG5ldWUgVmVyc2lvbiBrb21tdCBzb2ZvcnQgYW4pLAogICAgIG9mZmxpbmUgYXVzIGRlbSBDYWNoZSAqLwogIGlmIChlLnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KCIuLi9pbmRleC5odG1sIiwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkpCiAgICApOwogICAgcmV0dXJuOwogIH0KICBjb25zdCByZXFVcmwgPSBuZXcgVVJMKGUucmVxdWVzdC51cmwpOwogIGNvbnN0IGlzSFFTYW1wbGUgPQogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gImNkbi5qc2RlbGl2ci5uZXQiICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5pbmNsdWRlcygiL2doL2ZyZWVwYXRzL3VrdWxlbGUxQCIpKSB8fAogICAgKHJlcVVybC5ob3N0bmFtZSA9PT0gInJhdy5naXRodWJ1c2VyY29udGVudC5jb20iICYmCiAgICAgIHJlcVVybC5wYXRobmFtZS5zdGFydHNXaXRoKCIvZnJlZXBhdHMvdWt1bGVsZTEvIikpOwogIGlmIChpc0hRU2FtcGxlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMub3BlbihIUV9DQUNIRSkudGhlbigoY2FjaGUpID0+CiAgICAgICAgY2FjaGUubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKChjYWNoZWQpID0+CiAgICAgICAgICBjYWNoZWQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIGNhY2hlLnB1dChlLnJlcXVlc3QsIHJlcy5jbG9uZSgpKS5jYXRjaCgoKSA9PiB7fSk7CiAgICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgICB9KQogICAgICAgICkKICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGNhY2hlZCkgPT4gewogICAgICBjb25zdCBuZXR3b3JrID0gZmV0Y2goZS5yZXF1ZXN0KQogICAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KGUucmVxdWVzdCwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkKICAgICAgICAuY2F0Y2goKCkgPT4gY2FjaGVkKTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXR3b3JrOwogICAgfSkKICApOwp9KTsK", { scope: "./" }).catch(() => {});
 }
 
 /* ---------- Start: gespeicherte Einstellungen anwenden ---------- */
